@@ -1,0 +1,192 @@
+import { useMemo, useState } from 'react';
+import { REFERENCE_BOOKS } from '../data/books';
+import type { AccountProgress, RouteId } from '../types';
+
+interface BooksViewProps {
+  account: AccountProgress;
+  onNavigate: (route: RouteId) => void;
+  onOpenTrack: (trackId: string, title: string, destination: 'qbank' | 'amc2') => void;
+}
+
+export function BooksView({ account, onNavigate, onOpenTrack }: BooksViewProps) {
+  const [query, setQuery] = useState('');
+  const [showFramework, setShowFramework] = useState(false);
+
+  const filteredBooks = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return REFERENCE_BOOKS;
+    return REFERENCE_BOOKS.filter((book) => {
+      const haystack = `${book.searchKeywords} ${book.title} ${book.description} ${book.trackLabel}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [query]);
+
+  const murtaghCompleted = account.bookCompleted.murtagh ?? 0;
+
+  return (
+    <div className="flex flex-col gap-gutter-xl">
+      <header className="flex flex-col gap-gutter-sm">
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
+          className="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-secondary hover:underline w-fit"
+        >
+          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+            arrow_back
+          </span>
+          <span>Back to Dashboard</span>
+        </button>
+
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div className="flex flex-col gap-gutter-xs">
+            <h1 className="font-headline text-headline-lg text-light-on-surface">
+              Reference Books QBank
+            </h1>
+            <p className="font-title text-body-md italic text-light-on-surface-variant max-w-prose">
+              Dedicated question tracks across 10 core Australian clinical references,
+              anchored by John Murtagh&apos;s General Practice (9th Edn).
+            </p>
+          </div>
+
+          <label className="w-full md:w-72 flex flex-col gap-gutter-xs">
+            <span className="sr-only">Filter reference books</span>
+            <div className="relative flex items-center">
+              <span
+                className="material-symbols-outlined text-title-lg text-light-on-surface-variant absolute left-3 pointer-events-none"
+                aria-hidden="true"
+              >
+                search
+              </span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter books or guidelines..."
+                className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-2 focus:ring-light-secondary/20 focus:outline-none"
+              />
+            </div>
+          </label>
+        </div>
+      </header>
+
+      {/* Featured Free Track: John Murtagh */}
+      <article className="bg-light-surface-container-lowest border border-light-secondary rounded-md p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md">
+        <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div className="flex items-center gap-gutter-sm">
+            <span className="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+              FREE Track
+            </span>
+            <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+              620 MCQs
+            </span>
+          </div>
+          <span className="font-label text-label-sm text-light-secondary tabular-nums">
+            {murtaghCompleted} / 620 completed
+          </span>
+        </header>
+
+        <div className="flex flex-col gap-gutter-xs max-w-prose">
+          <h2 className="font-headline text-headline-md text-light-primary">
+            John Murtagh&apos;s General Practice (9th Edn)
+          </h2>
+          <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
+            5-question Safe Diagnostic Strategy, Red Flags &amp; Seven Masquerades
+            (depression, diabetes, drugs, anaemia, thyroid, spinal dysfunction, UTI).
+          </p>
+        </div>
+
+        <footer className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+          <button
+            type="button"
+            onClick={() =>
+              onOpenTrack('murtagh', "John Murtagh's GP — 5-Question Drill", 'qbank')
+            }
+            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap"
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              play_arrow
+            </span>
+            <span>Start Murtagh 5-Question Drill</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowFramework((prev) => !prev)}
+            className="inline-flex items-center justify-center px-gutter-md py-2.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change whitespace-nowrap"
+          >
+            <span>Preview Diagnostic Framework</span>
+          </button>
+        </footer>
+
+        {showFramework && (
+          <div className="bg-light-surface-container-low rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-light-on-surface">
+              Murtagh 5-Question Safe Diagnostic Strategy
+            </span>
+            <p className="font-body text-body-sm text-light-on-surface-variant">
+              1. Probability diagnosis • 2. Serious disorders not to be missed • 3.
+              Pitfalls • 4. Seven masquerades • 5. Is the patient trying to tell me
+              something else?
+            </p>
+          </div>
+        )}
+      </article>
+
+      {/* All 10 Reference Book Tracks */}
+      <section
+        className="flex flex-col gap-gutter-md"
+        aria-label="All 10 reference book tracks"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="font-title text-title-lg text-light-on-surface">
+            All 10 Reference Book Tracks
+          </h2>
+          <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            {filteredBooks.length} {filteredBooks.length === 1 ? 'track' : 'tracks'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-gutter-md">
+          {filteredBooks.map((book) => (
+            <article
+              key={book.id}
+              className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg flex flex-col justify-between gap-gutter-md"
+            >
+              <div className="flex flex-col gap-gutter-xs">
+                <div className="flex items-center justify-between gap-gutter-sm">
+                  <span
+                    className={`font-label text-label-sm ${
+                      book.featured
+                        ? 'text-light-secondary'
+                        : 'text-light-on-surface-variant'
+                    }`}
+                  >
+                    {book.trackLabel}
+                  </span>
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                    {book.mcqCount} MCQs
+                  </span>
+                </div>
+                <h3 className="font-title text-title-md text-light-on-surface">
+                  {book.title}
+                </h3>
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  {book.description}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenTrack(book.id, book.title, book.destination)}
+                className="inline-flex items-center gap-1 font-label text-label-md text-light-primary hover:underline w-fit"
+              >
+                <span>{book.ctaLabel}</span>
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  arrow_forward
+                </span>
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

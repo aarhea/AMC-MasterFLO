@@ -1,0 +1,229 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FLASHCARD_DECKS, FLASHCARDS } from '../data/flashcards';
+import type { FlashcardItem, RouteId, SrsRating } from '../types';
+
+interface FlashcardsViewProps {
+  onNavigate: (route: RouteId) => void;
+  onRateCard: (cardId: string, label: string, rating: SrsRating) => void;
+}
+
+export function FlashcardsView({ onNavigate, onRateCard }: FlashcardsViewProps) {
+  const [selectedDeck, setSelectedDeck] = useState<FlashcardItem['deckId'] | null>(null);
+  const [index, setIndex] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const [sessionXp, setSessionXp] = useState(0);
+
+  const activeCards = useMemo(() => {
+    if (!selectedDeck) return FLASHCARDS;
+    return FLASHCARDS.filter((c) => c.deckId === selectedDeck);
+  }, [selectedDeck]);
+
+  const card = activeCards[index % activeCards.length];
+
+  const handleRate = useCallback(
+    (rating: SrsRating) => {
+      setSessionXp((prev) => prev + 5);
+      onRateCard(card.id, card.deckTag, rating);
+      setRevealed(false);
+      setIndex((prev) => (prev + 1) % activeCards.length);
+    },
+    [activeCards.length, card.deckTag, card.id, onRateCard]
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+
+      if (e.code === 'Space' && !revealed) {
+        e.preventDefault();
+        setRevealed(true);
+      } else if (revealed) {
+        if (e.key === '1') handleRate('Again');
+        else if (e.key === '2') handleRate('Hard');
+        else if (e.key === '3') handleRate('Good');
+        else if (e.key === '4') handleRate('Easy');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [revealed, handleRate]);
+
+  const selectDeck = (deckId: FlashcardItem['deckId']) => {
+    setSelectedDeck((prev) => (prev === deckId ? null : deckId));
+    setIndex(0);
+    setRevealed(false);
+  };
+
+  return (
+    <div className="flex flex-col gap-gutter-xl">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+        <div className="flex flex-col gap-gutter-xs">
+          <button
+            type="button"
+            onClick={() => onNavigate('home')}
+            className="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-secondary hover:underline w-fit"
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              arrow_back
+            </span>
+            <span>Back to Dashboard</span>
+          </button>
+          <h1 className="font-headline text-headline-lg text-light-on-surface">
+            Flashcards &amp; SRS Queue
+          </h1>
+          <p className="font-title text-body-md italic text-light-on-surface-variant">
+            Active-recall decks powered by dual FSRS + SM-2 spaced repetition. Press Space
+            to flip.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-gutter-sm shrink-0">
+          <span className="px-3 py-1.5 rounded-full bg-streak-container text-on-streak-container font-mono text-mono-sm tabular-nums whitespace-nowrap">
+            +{sessionXp} XP
+          </span>
+          <span className="px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">
+            Card {(index % activeCards.length) + 1} / {activeCards.length}
+          </span>
+        </div>
+      </header>
+
+      {/* Interactive Flip Flashcard */}
+      <section className="flex flex-col gap-gutter-md" aria-label="Active flashcard">
+        <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg">
+          <header className="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+            <span className="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+              {card.deckTag}
+            </span>
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              {revealed ? 'Back (Answer)' : 'Front (Prompt)'}
+            </span>
+          </header>
+
+          {!revealed ? (
+            <div className="min-h-40 flex flex-col justify-center gap-gutter-sm">
+              <h2 className="font-headline text-headline-md text-light-primary text-balance">
+                {card.question}
+              </h2>
+              <p className="font-body text-body-sm italic text-light-on-surface-variant">
+                {card.hint}
+              </p>
+            </div>
+          ) : (
+            <div className="min-h-40 bg-light-surface-container-low rounded p-gutter-lg flex flex-col justify-center gap-gutter-sm">
+              <span className="font-label text-label-md text-light-secondary">
+                Clinical Answer
+              </span>
+              <p className="font-body text-body-lg text-light-on-surface text-pretty">
+                {card.answer}
+              </p>
+            </div>
+          )}
+
+          <footer className="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            {!revealed ? (
+              <button
+                type="button"
+                onClick={() => setRevealed(true)}
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap"
+              >
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  flip
+                </span>
+                <span>Reveal Answer</span>
+              </button>
+            ) : (
+              <div className="flex flex-wrap items-center gap-gutter-sm">
+                <button
+                  type="button"
+                  onClick={() => handleRate('Again')}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-error-container/50 text-light-on-error-container font-label text-label-sm hover:bg-light-error-container whitespace-nowrap"
+                >
+                  Again (&lt;10m)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRate('Hard')}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-light-surface-container whitespace-nowrap"
+                >
+                  Hard (1d)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRate('Good')}
+                  className="px-3 py-2 rounded border border-light-secondary bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm hover:bg-light-secondary hover:text-light-on-secondary whitespace-nowrap"
+                >
+                  Good (4d)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRate('Easy')}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-success-container text-on-success-container font-label text-label-sm hover:opacity-90 whitespace-nowrap"
+                >
+                  Easy (7d)
+                </button>
+              </div>
+            )}
+          </footer>
+        </article>
+      </section>
+
+      {/* Deck Library Grid */}
+      <section className="flex flex-col gap-gutter-md" aria-label="Flashcard decks">
+        <div className="flex items-center justify-between gap-gutter-sm">
+          <h2 className="font-title text-title-lg text-light-on-surface">
+            Available Clinical Decks
+          </h2>
+          {selectedDeck && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDeck(null);
+                setIndex(0);
+                setRevealed(false);
+              }}
+              className="font-label text-label-sm text-light-secondary hover:underline"
+            >
+              Show All Decks
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-gutter-md">
+          {FLASHCARD_DECKS.map((deck) => {
+            const isSelected = selectedDeck === deck.id;
+            return (
+              <button
+                key={deck.id}
+                type="button"
+                onClick={() => selectDeck(deck.id)}
+                className={`text-left h-full bg-light-surface-container-lowest border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm transition-colors duration-state-change ${
+                  isSelected
+                    ? 'border-light-secondary bg-light-secondary-container/25'
+                    : 'border-light-outline-variant hover:bg-light-surface-container-low'
+                }`}
+              >
+                <div className="flex flex-col gap-gutter-xs w-full">
+                  <div className="flex items-center justify-between gap-gutter-sm">
+                    <span className="font-label text-label-sm text-light-secondary">
+                      {deck.source}
+                    </span>
+                    <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                      {deck.cardCountLabel}
+                    </span>
+                  </div>
+                  <h3 className="font-title text-title-md text-light-on-surface">
+                    {deck.title}
+                  </h3>
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    {deck.description}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

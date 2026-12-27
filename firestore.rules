@@ -1,0 +1,295 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Helpers
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidIntList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is int);
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 128));
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (No existing() / diff() inside helpers)
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'xp',
+          'todayXp',
+          'streak',
+          'freezes',
+          'lastActiveDate',
+          'completedDays',
+          'flaggedIds',
+          'reviewedCards',
+          'completedStationIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'xp',
+          'todayXp',
+          'streak',
+          'freezes',
+          'lastActiveDate',
+          'completedDays',
+          'flaggedIds',
+          'reviewedCards',
+          'completedStationIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidString(data.email, 0, 200)
+        && data.email == request.auth.token.email
+        && isValidString(data.displayName, 0, 120)
+        && isValidIntRange(data.xp, 0, 10000000)
+        && isValidIntRange(data.todayXp, 0, 50000)
+        && isValidIntRange(data.streak, 0, 10000)
+        && isValidIntRange(data.freezes, 0, 30)
+        && isValidString(data.lastActiveDate, 0, 20)
+        && isValidIntList(data.completedDays, 7)
+        && isValidStringList(data.flaggedIds, 200)
+        && isValidIntRange(data.reviewedCards, 0, 1000000)
+        && isValidStringList(data.completedStationIds, 50)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestionAnswer(data, userId, questionId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'questionId',
+          'trackId',
+          'specialty',
+          'selected',
+          'correct',
+          'answeredAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'questionId',
+          'trackId',
+          'specialty',
+          'selected',
+          'correct',
+          'answeredAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.questionId)
+        && data.questionId == questionId
+        && isValidString(data.trackId, 1, 64)
+        && isValidString(data.specialty, 1, 80)
+        && data.selected is string
+        && data.selected.size() == 1
+        && data.selected in ['A', 'B', 'C', 'D', 'E']
+        && data.correct is bool
+        && data.answeredAt is timestamp;
+    }
+
+    function isValidSrsQueueItem(data, userId, itemId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'itemId',
+          'label',
+          'rating',
+          'intervalDays',
+          'dueAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'itemId',
+          'label',
+          'rating',
+          'intervalDays',
+          'dueAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.itemId)
+        && data.itemId == itemId
+        && isValidString(data.label, 1, 200)
+        && data.rating is string
+        && data.rating.size() <= 10
+        && data.rating in ['Again', 'Hard', 'Good', 'Easy']
+        && isValidIntRange(data.intervalDays, 1, 3650)
+        && isValidString(data.dueAt, 1, 40)
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // /users/{userId} — Private Profile & Aggregate Study Progress
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      // Strictly owner-only PII access; no list scraping allowed
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'xp',
+          'todayXp',
+          'streak',
+          'freezes',
+          'lastActiveDate',
+          'completedDays',
+          'flaggedIds',
+          'reviewedCards',
+          'completedStationIds',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // -----------------------------------------------------------------------
+      // /users/{userId}/answers/{questionId} — MCQ Attempt Records
+      // -----------------------------------------------------------------------
+      match /answers/{questionId} {
+        allow get: if isValidId(userId)
+          && isValidId(questionId)
+          && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(questionId)
+          && isValidQuestionAnswer(incoming(), userId, questionId)
+          && incoming().answeredAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(questionId)
+          && isValidQuestionAnswer(incoming(), userId, questionId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().questionId == existing().questionId
+          && incoming().answeredAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'trackId',
+            'specialty',
+            'selected',
+            'correct',
+            'answeredAt'
+          ]);
+
+        allow delete: if isValidId(userId)
+          && isValidId(questionId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // -----------------------------------------------------------------------
+      // /users/{userId}/srsQueue/{itemId} — FSRS + SM-2 Spaced Repetition Queue
+      // -----------------------------------------------------------------------
+      match /srsQueue/{itemId} {
+        allow get: if isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isValidSrsQueueItem(incoming(), userId, itemId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isValidSrsQueueItem(incoming(), userId, itemId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().itemId == existing().itemId
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'label',
+            'rating',
+            'intervalDays',
+            'dueAt',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+  }
+}

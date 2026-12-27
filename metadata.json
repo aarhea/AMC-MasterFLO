@@ -1,0 +1,6 @@
+{
+  "name": "AMC MasterFLO",
+  "description": "Australian Medical Council (AMC 1 & AMC 2) QBank, Flashcards & Clinical OSCE preparation app mapped to Australian guidelines.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
