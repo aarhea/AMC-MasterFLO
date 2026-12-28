@@ -91,6 +91,7 @@ service cloud.firestore {
         'streak',
         'freezes',
         'lastActiveDate',
+        'lastGoalDate',
         'completedDays',
         'answeredMap',
         'flaggedIds',
@@ -114,6 +115,7 @@ service cloud.firestore {
         && isNonNegNumber(data.streak, 100000)
         && isNonNegNumber(data.freezes, 100)
         && isBoundedString(data.lastActiveDate, 20)
+        && (!('lastGoalDate' in data) || isBoundedString(data.lastGoalDate, 20))
         && isValidNumberList(data.completedDays, 7)
         && data.answeredMap is map && data.answeredMap.size() <= 500
         && isValidStringList(data.flaggedIds, 200)
@@ -135,6 +137,7 @@ service cloud.firestore {
         'streak',
         'freezes',
         'lastActiveDate',
+        'lastGoalDate',
         'completedDays',
         'answeredMap',
         'flaggedIds',

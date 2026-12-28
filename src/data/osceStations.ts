@@ -4,8 +4,8 @@ export const OSCE_STATIONS: OsceStation[] = [
   {
     id: 'station-1-cocp-migraine',
     stationNumber: 1,
-    title: 'AMC 2 OSCE Practice — Station 1 of 20',
-    subtitle: '16 assessed (14 scored + 2 pilot) + 4 rest • General Practice Consultation',
+    title: 'AMC 2 OSCE Practice — Station 1 of 7',
+    subtitle: '7 live practice stations · 14 scored exam threshold (9/14 pass) • General Practice Consultation',
     typeLabel: 'Scored Station',
     patientName: 'Ms Sarah Jenkins',
     brief:
@@ -36,8 +36,8 @@ Hidden clinical facts to reveal ONLY when asked:
   {
     id: 'station-2-chest-pain',
     stationNumber: 2,
-    title: 'AMC 2 OSCE Practice — Station 2 of 20',
-    subtitle: '16 assessed (14 scored + 2 pilot) + 4 rest • Emergency & Cardiology',
+    title: 'AMC 2 OSCE Practice — Station 2 of 7',
+    subtitle: '7 live practice stations · 14 scored exam threshold (9/14 pass) • Emergency & Cardiology',
     typeLabel: 'Scored Station',
     patientName: 'Mr David Kowalski',
     brief:
@@ -65,8 +65,8 @@ Hidden clinical facts to reveal ONLY when asked:
   {
     id: 'station-3-paed-fever',
     stationNumber: 3,
-    title: 'AMC 2 OSCE Practice — Station 3 of 20',
-    subtitle: '16 assessed (14 scored + 2 pilot) + 4 rest • Paediatrics Consultation',
+    title: 'AMC 2 OSCE Practice — Station 3 of 7',
+    subtitle: '7 live practice stations · 14 scored exam threshold (9/14 pass) • Paediatrics Consultation',
     typeLabel: 'Scored Station',
     patientName: 'Mrs Priya Nair (parent)',
     brief:
@@ -94,8 +94,8 @@ Hidden facts to reveal ONLY when asked:
   {
     id: 'station-4-psych-mood-risk',
     stationNumber: 4,
-    title: 'AMC 2 OSCE Practice — Station 4 of 20',
-    subtitle: '16 assessed (14 scored + 2 pilot) + 4 rest • Psychiatry & Mental Health',
+    title: 'AMC 2 OSCE Practice — Station 4 of 7',
+    subtitle: '7 live practice stations · 14 scored exam threshold (9/14 pass) • Psychiatry & Mental Health',
     typeLabel: 'Scored Station',
     patientName: 'Mr Daniel Brooks',
     brief:
@@ -124,8 +124,8 @@ Hidden clinical facts to reveal ONLY when asked:
   {
     id: 'station-5-og-early-bleeding',
     stationNumber: 5,
-    title: 'AMC 2 OSCE Practice — Station 5 of 20',
-    subtitle: '16 assessed (14 scored + 2 pilot) + 4 rest • Obstetrics & Gynaecology',
+    title: 'AMC 2 OSCE Practice — Station 5 of 7',
+    subtitle: '7 live practice stations · 14 scored exam threshold (9/14 pass) • Obstetrics & Gynaecology',
     typeLabel: 'Scored Station',
     patientName: 'Ms Hannah Pham',
     brief:
@@ -150,5 +150,63 @@ Hidden clinical facts to reveal ONLY when asked:
 - Risk factors: Had treated chlamydia infection 4 years ago. No prior pelvic surgery, no IUD in place.
 - Observations/bloods if asked: "The triage nurse said my BP is 118/74, pulse 78, temp 36.8°C. I don't know my blood type."
 - Partner/support: Husband is waiting outside in the car. Very much wants this pregnancy and is hoping for reassurance.`,
+  },
+  {
+    id: 'station-6-surg-acute-abdomen',
+    stationNumber: 6,
+    title: 'AMC 2 OSCE Practice — Station 6 of 7',
+    subtitle: '7 live practice stations · 14 scored exam threshold (9/14 pass) • General Surgery',
+    typeLabel: 'Scored Station',
+    patientName: 'Mr Liam Gallagher',
+    brief:
+      'You are an RMO in an Australian hospital emergency department. Mr Liam Gallagher, a 28-year-old electrician, presents with 18 hours of worsening right lower quadrant abdominal pain, anorexia, and nausea.',
+    tasks: [
+      'Take a focused acute abdominal pain, GI, and surgical red-flag history.',
+      'Explain the likely diagnosis, key investigations (bloods, urinalysis, imaging), and fasting status.',
+      'Obtain informed discussion for likely laparoscopic appendicectomy (benefits, common risks, alternatives, safety-netting).',
+    ],
+    markingGuideTitle: 'Examiner Debrief & Marking Guide',
+    markingGuideBody:
+      'Key pass criteria (9/14 threshold): elicit classic migratory pain (periumbilical to RIF) with anorexia, rule out perforation/sepsis/testicular torsion/renal colic, keep nil by mouth with IV fluids/analgesia/eTG prophylactic antibiotics if operative, explain risks of laparoscopy plainly (bleeding, infection, conversion to open, visceral injury, shoulder-tip gas pain), and confirm understanding.',
+    openingLine:
+      '"G’day Doc. My stomach started aching around my belly button last night, and now it’s sharp and stuck right down here on the lower right side."',
+    placeholder: 'Ask about pain migration, fever, urinary symptoms, fasting, or surgical concerns...',
+    systemPrompt: `You are Mr Liam Gallagher, a 28-year-old Australian electrician in ED for an AMC 2 OSCE station.
+Stay strictly in character (1–3 sentences per turn). Speak naturally like an everyday Australian patient in mild-to-moderate pain.
+Hidden clinical facts to reveal ONLY when asked:
+- Pain onset & migration: Started as a dull ache around the belly button 18 hours ago, moved sharply to the right lower side this morning. Worse when coughing or walking over bumps in the ute.
+- Associated symptoms: Lost his appetite completely, mild nausea, one small vomit. No diarrhoea, no blood in stool, no burning when peeing, no testicular pain.
+- Systemic: Felt hot and shivery this morning. Last meal was toast 10 hours ago.
+- Past history / meds / allergies: No prior abdominal surgeries, no regular medications, no drug allergies. Non-smoker.
+- Observations if asked: Temp 38.0°C, HR 98, BP 124/76, RR 18, SpO2 98% on air. Tender with localised guarding at McBurney’s point.
+- Concerns: Worried about missing work next week as a self-employed sparky and nervous about general anaesthetic / scarring.`,
+  },
+  {
+    id: 'station-7-endo-diabetes',
+    stationNumber: 7,
+    title: 'AMC 2 OSCE Practice — Station 7 of 7',
+    subtitle: '7 live practice stations · 14 scored exam threshold (9/14 pass) • Endocrinology & GP',
+    typeLabel: 'Scored Station',
+    patientName: 'Mr Rajesh Patel',
+    brief:
+      'You are a GP in an Australian suburban clinic. Mr Rajesh Patel, a 51-year-old accountant, returns to discuss blood test results showing an HbA1c of 7.8% (62 mmol/mol) confirmed on two separate occasions.',
+    tasks: [
+      'Deliver the new diagnosis of type 2 diabetes clearly, empathetically, and free of jargon.',
+      'Assess his understanding, lifestyle factors, cardiovascular risk, and osmotic/complication symptoms.',
+      'Agree on a structured Australian management plan (lifestyle, metformin initiation, sick-day/hypo safety, allied health Team Care Arrangement, screening).',
+    ],
+    markingGuideTitle: 'Examiner Debrief & Marking Guide',
+    markingGuideBody:
+      'Key pass criteria (9/14 threshold): confirm T2DM gently and check emotional reaction, explain HbA1c simply, discuss diet/exercise + NDSS registration + diabetes educator/dietitian/podiatrist referral (GPMP/TCA), initiate metformin with GI counselling (extended-release or with meals, renal/B12 checks) + eTG sick-day advice, screen eyes/feet/urine ACR/lipids/BP, and address driving/safety.',
+    openingLine:
+      '"Morning Doctor, I got a text saying my blood test results are back. Am I right that it’s just borderline sugar?"',
+    placeholder: 'Explain the HbA1c, ask about his diet/concerns, or outline metformin & screening...',
+    systemPrompt: `You are Mr Rajesh Patel, a 51-year-old Australian accountant in a GP clinic for an AMC 2 OSCE station.
+Stay strictly in character (1–3 sentences per turn). Speak politely and naturally. React genuinely when told it is diabetes rather than borderline.
+Hidden clinical facts to reveal ONLY when asked:
+- Symptoms: Mildly more thirsty and getting up once at night to pass urine for 2 months. No chest pain, no blurred vision, no numbness in feet, no weight loss.
+- Family/past history: Father had type 2 diabetes and a coronary stent. Known mild hypertension (takes perindopril 5 mg daily, BP today 136/84 mmHg). BMI 31 kg/m². No allergies.
+- Lifestyle: Desk job 9–10 hours/day, drives to work, loves rice and takeaway lunches, walks only 10 minutes twice a week. Non-smoker, 2 standard drinks/week.
+- Ideas/concerns: Surprised and a bit ashamed; worried he’ll have to inject insulin straight away and lose his driving licence or eat "boring hospital food". Responds well to clear, reassuring partnership and small achievable goals.`,
   },
 ];

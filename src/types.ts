@@ -44,6 +44,9 @@ export interface McqQuestion {
   rationaleTitle: string;
   rationaleBody: string;
   rationalePoints: DistractorNote[];
+  image?: string;
+  imageAlt?: string;
+  imageCaption?: string;
   isGenerated?: boolean;
 }
 
@@ -121,7 +124,8 @@ export interface AccountProgress {
   streak: number;
   freezes: number;
   lastActiveDate: string | null;
-  completedDays: number[]; // 0=Mon .. 5=Sat
+  lastGoalDate?: string | null;
+  completedDays: number[]; // 0=Mon .. 6=Sun
   answeredMap: Record<string, { selected: OptionLetter; correct: boolean; answeredAt: string }>;
   flaggedIds: string[];
   srsQueue: SrsQueueItem[];

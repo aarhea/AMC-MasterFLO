@@ -64,6 +64,7 @@ function buildProgressFields(user: User, acct: AccountProgress) {
     streak: clampNum(acct.streak, 100000),
     freezes: clampNum(acct.freezes, 100),
     lastActiveDate: clampStr(acct.lastActiveDate ?? '', 20),
+    lastGoalDate: clampStr(acct.lastGoalDate ?? '', 20),
     completedDays: (Array.isArray(acct.completedDays) ? acct.completedDays : [])
       .filter((d) => typeof d === 'number' && Number.isFinite(d))
       .slice(0, 7),
@@ -106,6 +107,12 @@ export async function loadCloudUserData(uid: string): Promise<CloudUserData> {
         streak: clampNum(d.streak, 100000),
         freezes: clampNum(d.freezes, 100),
         lastActiveDate: typeof d.lastActiveDate === 'string' && d.lastActiveDate ? d.lastActiveDate : null,
+        lastGoalDate:
+          typeof d.lastGoalDate === 'string' && d.lastGoalDate
+            ? d.lastGoalDate
+            : typeof d.streak === 'number' && d.streak > 0 && typeof d.lastActiveDate === 'string' && d.lastActiveDate
+              ? d.lastActiveDate
+              : null,
         completedDays: Array.isArray(d.completedDays) ? (d.completedDays as number[]) : [],
         answeredMap:
           d.answeredMap && typeof d.answeredMap === 'object'
@@ -256,8 +263,8 @@ export async function saveCloudGeneratedQuestion(
 }
 
 /**
- * Merges local guest progress with cloud progress non-destructively so
- * existing study activity is retained when signing in with Google.
+ * Merges local browser progress with cloud progress non-destructively so
+ * existing study activity is retained when signing into an email account.
  */
 export function mergeAccountProgress(
   local: AccountProgress,
@@ -295,15 +302,27 @@ export function mergeAccountProgress(
     mergedBookCompleted[k] = Math.max(mergedBookCompleted[k] ?? 0, v);
   }
 
+  const latestActive =
+    (cloud.lastActiveDate ?? '') >= (local.lastActiveDate ?? '')
+      ? cloud.lastActiveDate
+      : local.lastActiveDate;
+  const latestGoal =
+    (cloud.lastGoalDate ?? '') >= (local.lastGoalDate ?? '')
+      ? (cloud.lastGoalDate ?? null)
+      : (local.lastGoalDate ?? null);
+
   return {
     xp: Math.max(local.xp, cloud.xp),
-    todayXp: Math.max(local.todayXp, cloud.todayXp),
+    todayXp:
+      cloud.lastActiveDate && local.lastActiveDate && cloud.lastActiveDate !== local.lastActiveDate
+        ? cloud.lastActiveDate > local.lastActiveDate
+          ? cloud.todayXp
+          : local.todayXp
+        : Math.max(local.todayXp, cloud.todayXp),
     streak: Math.max(local.streak, cloud.streak),
-    freezes: Math.max(local.freezes, cloud.freezes),
-    lastActiveDate:
-      (cloud.lastActiveDate ?? '') >= (local.lastActiveDate ?? '')
-        ? cloud.lastActiveDate
-        : local.lastActiveDate,
+    freezes: cloud.lastActiveDate ? cloud.freezes : Math.max(local.freezes, cloud.freezes),
+    lastActiveDate: latestActive,
+    lastGoalDate: latestGoal,
     completedDays: mergedDays,
     answeredMap: mergedAnswered,
     flaggedIds: mergedFlags,

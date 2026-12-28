@@ -1,29 +1,40 @@
-import { getProjectedAmc1Score } from '../lib/storage';
+import { OSCE_STATIONS } from '../data/osceStations';
+import { getAmc1ScoreMeta, getDueSrsItems, getWeekdayIndex } from '../lib/storage';
 import type { AccountProgress, RouteId } from '../types';
 
 interface DashboardViewProps {
   account: AccountProgress;
+  streakNotice?: string | null;
   onNavigate: (route: RouteId) => void;
   onStartDaily20: () => void;
+  onOpenSpecialty: (specialty: string) => void;
   onToggleTodayGoal: () => void;
 }
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function DashboardView({
   account,
+  streakNotice = null,
   onNavigate,
   onStartDaily20,
+  onOpenSpecialty,
   onToggleTodayGoal,
 }: DashboardViewProps) {
   const dailyGoalPct = Math.min(100, Math.round((account.todayXp / 50) * 100));
   const goalComplete = account.todayXp >= 50;
-  const displayStreak = goalComplete ? Math.max(1, account.streak || 1) : account.streak || 0;
-  const projectedAmc1 = getProjectedAmc1Score(account);
+  const remainingGoalXp = Math.max(0, 50 - account.todayXp);
+  const todayWeekdayIdx = getWeekdayIndex();
+  const displayStreak = account.streak || 0;
+  const scoreMeta = getAmc1ScoreMeta(account);
+  const projectedAmc1 = scoreMeta.score;
   const amc1Pct = Math.min(100, Math.round((projectedAmc1 / 500) * 100));
   const completedStations = account.completedStationIds.length;
-  const amc2Pct = Math.min(100, Math.round((completedStations / 14) * 100));
-  const srsDueCount = account.srsQueue.length;
+  const totalStations = OSCE_STATIONS.length;
+  const amc2Pct = totalStations > 0 ? Math.min(100, Math.round((completedStations / totalStations) * 100)) : 0;
+  const srsDueItems = getDueSrsItems(account);
+  const srsDueCount = srsDueItems.length;
+  const srsTotalScheduled = account.srsQueue.length;
 
   const weakTopics = Object.values(account.topicStats)
     .map((stat) => ({
@@ -90,21 +101,33 @@ export function DashboardView({
                   {account.freezes} Freezes Ready
                 </span>
               </div>
-              <p className="font-body text-body-sm italic text-light-on-surface-variant">
-                Streak never resets • Earn 50 XP daily to keep your flame active
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                Miss a day? A freeze saves your streak automatically — otherwise it resets • Earn 50 XP daily
               </p>
+              {streakNotice && (
+                <p className="font-label text-label-sm text-streak">{streakNotice}</p>
+              )}
             </div>
           </div>
 
           <button
             type="button"
+            disabled={goalComplete}
             onClick={onToggleTodayGoal}
-            className="inline-flex items-center justify-center gap-1.5 px-gutter-md py-2 rounded bg-streak-container text-on-streak-container font-label text-label-md hover:opacity-90 transition-opacity duration-state-change shrink-0 whitespace-nowrap"
+            className={`inline-flex items-center justify-center gap-1.5 px-gutter-md py-2 rounded font-label text-label-md transition-opacity duration-state-change shrink-0 whitespace-nowrap ${
+              goalComplete
+                ? 'bg-success-container text-on-success-container cursor-default'
+                : 'bg-streak-container text-on-streak-container hover:opacity-90'
+            }`}
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               {goalComplete ? 'check_circle' : 'bolt'}
             </span>
-            <span>{goalComplete ? 'Daily Goal Completed' : "Log Today's Goal (+50 XP)"}</span>
+            <span>
+              {goalComplete
+                ? 'Daily Goal Completed'
+                : `Log Today's Goal (+${remainingGoalXp} XP)`}
+            </span>
           </button>
         </div>
 
@@ -115,46 +138,38 @@ export function DashboardView({
             aria-label="Weekly streak tracker"
           >
             {WEEKDAYS.map((day, i) => {
-              const done = account.completedDays.includes(i);
+              const isToday = i === todayWeekdayIdx;
+              const done = account.completedDays.includes(i) || (isToday && goalComplete);
               return (
                 <div key={day} className="flex flex-col items-center gap-1">
                   <span
                     className={`w-9 h-9 rounded-full flex items-center justify-center ${
                       done
                         ? 'bg-streak text-on-streak'
-                        : 'bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant'
+                        : isToday
+                          ? 'bg-light-surface-container-low border-2 border-streak text-streak'
+                          : 'bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                      {done ? 'check' : 'remove'}
+                    <span
+                      className={`material-symbols-outlined text-title-md ${
+                        isToday && done ? 'material-symbols-filled' : ''
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isToday ? 'local_fire_department' : done ? 'check' : 'remove'}
                     </span>
                   </span>
-                  <span className="font-label text-label-sm text-light-on-surface-variant">
-                    {day}
+                  <span
+                    className={`font-label text-label-sm ${
+                      isToday ? 'text-streak' : 'text-light-on-surface-variant'
+                    }`}
+                  >
+                    {isToday ? 'Today' : day}
                   </span>
                 </div>
               );
             })}
-
-            <div className="flex flex-col items-center gap-1">
-              <span
-                className={`w-9 h-9 rounded-full flex items-center justify-center ${
-                  goalComplete
-                    ? 'bg-streak text-on-streak'
-                    : 'bg-light-surface-container-low border-2 border-streak text-streak'
-                }`}
-              >
-                <span
-                  className={`material-symbols-outlined text-title-md ${
-                    goalComplete ? 'material-symbols-filled' : ''
-                  }`}
-                  aria-hidden="true"
-                >
-                  local_fire_department
-                </span>
-              </span>
-              <span className="font-label text-label-sm text-streak">Today</span>
-            </div>
           </div>
 
           <div className="lg:col-span-5 flex flex-col gap-gutter-xs">
@@ -184,17 +199,33 @@ export function DashboardView({
               AMC 1 Projected
             </h2>
             <span className="font-label text-label-sm text-light-on-surface-variant">
-              Target 250+ Pass
+              Pass 250/500 (62.5%)
             </span>
           </header>
           <div className="flex flex-col gap-gutter-xs">
-            <p className="font-mono text-mono-lg text-light-primary tabular-nums">
-              {projectedAmc1}/500
-            </p>
-            <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+            <div className="flex items-baseline justify-between gap-gutter-sm">
+              <p className="font-mono text-mono-lg text-light-primary tabular-nums">
+                {projectedAmc1}/500
+              </p>
+              <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
+                {scoreMeta.answeredCount === 0
+                  ? 'No MCQs yet'
+                  : scoreMeta.isCalibrated
+                    ? `${scoreMeta.accuracyPct}% (${scoreMeta.correctCount}/${scoreMeta.answeredCount}) · ${scoreMeta.passed ? 'Pass range' : 'Below pass'}`
+                    : `Provisional · ${scoreMeta.answeredCount}/10 MCQs`}
+              </span>
+            </div>
+            <div className="relative w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
               <div
-                className="h-full bg-light-primary rounded-full transition-all duration-surface-enter"
+                className={`h-full rounded-full transition-all duration-surface-enter ${
+                  scoreMeta.answeredCount > 0 && !scoreMeta.passed ? 'bg-streak' : 'bg-light-primary'
+                }`}
                 style={{ width: `${Math.max(projectedAmc1 > 0 ? 4 : 1, amc1Pct)}%` }}
+              />
+              <span
+                className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-light-outline"
+                aria-hidden="true"
+                title="250/500 pass mark"
               />
             </div>
           </div>
@@ -206,12 +237,12 @@ export function DashboardView({
               AMC 2 Clinical
             </h2>
             <span className="font-label text-label-sm text-light-secondary">
-              {completedStations} {completedStations === 1 ? 'station' : 'stations'} logged
+              {totalStations} live · Exam pass 9/14
             </span>
           </header>
           <div className="flex flex-col gap-gutter-xs">
             <p className="font-mono text-mono-lg text-light-primary tabular-nums">
-              {completedStations}/14
+              {completedStations}/{totalStations}
             </p>
             <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
               <div
@@ -263,7 +294,8 @@ export function DashboardView({
                 Flashcards &amp; SRS Due Queue (FSRS + SM-2)
               </h3>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                {srsDueCount} {srsDueCount === 1 ? 'card' : 'cards'} scheduled • Active recall decks for Murtagh, eTG, AMH &amp; RCH
+                {srsDueCount} due now
+                {srsTotalScheduled > srsDueCount ? ` · ${srsTotalScheduled} scheduled` : ''} • Active recall decks for Murtagh, eTG, AMH &amp; RCH
               </p>
             </div>
             <div className="flex items-center gap-gutter-sm shrink-0">
@@ -316,7 +348,7 @@ export function DashboardView({
                   </span>
                   <button
                     type="button"
-                    onClick={onStartDaily20}
+                    onClick={() => onOpenSpecialty(topic.specialty)}
                     className="font-label text-label-md text-light-secondary hover:underline"
                   >
                     Practise

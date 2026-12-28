@@ -1,5 +1,6 @@
 import type { McqOption, McqQuestion, OptionLetter, QuestionPattern } from '../types';
 import { QUESTIONS_PART_2 } from './questionsPart2';
+import { QUESTIONS_PART_3 } from './questionsPart3';
 
 export const QUESTION_PATTERNS: QuestionPattern[] = [
   'Diagnosis',
@@ -25,33 +26,56 @@ function hashString(input: string): number {
 }
 
 /**
- * Deterministically rotates/shuffles option order per question ID so correct
- * answers are distributed evenly across A–E without ever jumping between renders.
+ * Places the correct answer into a specified slot (A–E) while deterministically
+ * shuffling the 4 distractors so positions stay stable across renders.
  */
-function balanceOptionOrder(q: McqQuestion): McqQuestion {
+function placeCorrectInSlot(q: McqQuestion, targetSlot: number): McqQuestion {
   const correctIdx = q.options.findIndex((o) => o.letter === q.correctOption);
   if (correctIdx < 0 || q.options.length !== 5) return q;
 
-  const seed = hashString(q.id);
-  const indexed = q.options.map((opt, idx) => ({
-    text: opt.text,
-    isCorrect: idx === correctIdx,
-    sortKey: hashString(`${q.id}:${idx}:${seed}`),
-  }));
+  const correctText = q.options[correctIdx].text;
+  const distractors = q.options
+    .filter((_, idx) => idx !== correctIdx)
+    .map((opt, idx) => ({
+      text: opt.text,
+      sortKey: hashString(`${q.id}:d:${idx}`),
+    }))
+    .sort((a, b) => a.sortKey - b.sortKey)
+    .map((d) => d.text);
 
-  indexed.sort((a, b) => a.sortKey - b.sortKey);
+  const orderedTexts: string[] = [];
+  let dIdx = 0;
+  for (let i = 0; i < 5; i++) {
+    if (i === targetSlot) orderedTexts.push(correctText);
+    else orderedTexts.push(distractors[dIdx++]);
+  }
 
-  const options: McqOption[] = indexed.map((item, i) => ({
+  const options: McqOption[] = orderedTexts.map((text, i) => ({
     letter: OPTION_LETTERS[i],
-    text: item.text,
+    text,
   }));
 
-  const newCorrectIdx = indexed.findIndex((item) => item.isCorrect);
   return {
     ...q,
     options,
-    correctOption: OPTION_LETTERS[newCorrectIdx],
+    correctOption: OPTION_LETTERS[targetSlot],
   };
+}
+
+function balanceAllQuestions(questions: McqQuestion[]): McqQuestion[] {
+  // Build an exact balanced pool of slots (0..4) matching questions.length
+  const slots = questions.map((_, idx) => idx % 5);
+  // Deterministic Fisher-Yates shuffle so slots never cycle A,B,C,D,E predictably
+  let rng = hashString('amc-masterflo-balanced-slots-v2');
+  const nextRand = () => {
+    rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+    return rng;
+  };
+  for (let i = slots.length - 1; i > 0; i--) {
+    const j = nextRand() % (i + 1);
+    [slots[i], slots[j]] = [slots[j], slots[i]];
+  }
+  return questions.map((q, idx) => placeCorrectInSlot(q, slots[idx]));
 }
 
 const BASE_QUESTIONS: McqQuestion[] = [
@@ -536,8 +560,9 @@ const BASE_QUESTIONS: McqQuestion[] = [
   },
 ];
 
-export const MCQ_QUESTIONS: McqQuestion[] = [
+export const MCQ_QUESTIONS: McqQuestion[] = balanceAllQuestions([
   ...BASE_QUESTIONS,
   ...QUESTIONS_PART_2,
-].map(balanceOptionOrder);
+  ...QUESTIONS_PART_3,
+]);
 

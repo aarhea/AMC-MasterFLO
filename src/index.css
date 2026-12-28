@@ -12,32 +12,32 @@
   --color-streak-container: #FEF3C7;
   --color-on-streak-container: #78350F;
 
-  --color-light-primary: #00182F;
+  --color-light-primary: #182A24;
   --color-light-on-primary: #FFFFFF;
-  --color-light-primary-container: #0F2D4A;
-  --color-light-on-primary-container: #D2E4FF;
+  --color-light-primary-container: #263F36;
+  --color-light-on-primary-container: #DCECE5;
 
-  --color-light-secondary: #016A6A;
+  --color-light-secondary: #0F6A5F;
   --color-light-on-secondary: #FFFFFF;
-  --color-light-secondary-container: #D8F3F2;
-  --color-light-on-secondary-container: #002020;
+  --color-light-secondary-container: #E2F1EE;
+  --color-light-on-secondary-container: #0C332E;
 
   --color-light-error: #BA1A1A;
   --color-light-on-error: #FFFFFF;
   --color-light-error-container: #FFDAD6;
   --color-light-on-error-container: #93000A;
 
-  --color-light-background: #EBF2F7;
-  --color-light-on-background: #0D1C2E;
-  --color-light-surface: #EBF2F7;
+  --color-light-background: #F3F3F0;
+  --color-light-on-background: #1C1D1A;
+  --color-light-surface: #F3F3F0;
   --color-light-surface-container-lowest: #FFFFFF;
-  --color-light-surface-container-low: #F4F8FB;
-  --color-light-surface-container: #E3ECF3;
-  --color-light-surface-container-high: #D8E4EE;
-  --color-light-on-surface: #0D1C2E;
-  --color-light-on-surface-variant: #425264;
-  --color-light-outline: #6B7E93;
-  --color-light-outline-variant: #CDD9E5;
+  --color-light-surface-container-low: #F8F8F6;
+  --color-light-surface-container: #EAEAE5;
+  --color-light-surface-container-high: #E0E0D9;
+  --color-light-on-surface: #1C1D1A;
+  --color-light-on-surface-variant: #52544D;
+  --color-light-outline: #7A7A72;
+  --color-light-outline-variant: #D9D9D1;
 
   /* Border Radii */
   --radius-sm: 4px;
@@ -162,7 +162,7 @@
 
 /* Ensure subtle focus outlines match design tokens */
 :focus-visible {
-  outline: 2px solid #016A6A;
+  outline: 2px solid #0F6A5F;
   outline-offset: 2px;
 }
 

@@ -20,7 +20,7 @@
         "displayName": {
           "type": "string",
           "maxLength": 120,
-          "description": "Optional display name from Google Sign-In."
+          "description": "Optional display name for the user account."
         },
         "xp": {
           "type": "number",
@@ -41,7 +41,12 @@
         "lastActiveDate": {
           "type": "string",
           "maxLength": 20,
-          "description": "ISO date string (YYYY-MM-DD) or empty string when inactive."
+          "description": "Local ISO date string (YYYY-MM-DD) of last study activity."
+        },
+        "lastGoalDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Local ISO date string (YYYY-MM-DD) when the 50 XP daily goal was last completed."
         },
         "completedDays": {
           "type": "array",

@@ -1,33 +1,49 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FLASHCARD_DECKS, FLASHCARDS } from '../data/flashcards';
-import type { FlashcardItem, RouteId, SrsRating } from '../types';
+import { getDueSrsItems } from '../lib/storage';
+import type { AccountProgress, FlashcardItem, RouteId, SrsRating } from '../types';
 
 interface FlashcardsViewProps {
+  account: AccountProgress;
   onNavigate: (route: RouteId) => void;
   onRateCard: (cardId: string, label: string, rating: SrsRating) => void;
 }
 
-export function FlashcardsView({ onNavigate, onRateCard }: FlashcardsViewProps) {
+export function FlashcardsView({ account, onNavigate, onRateCard }: FlashcardsViewProps) {
   const [selectedDeck, setSelectedDeck] = useState<FlashcardItem['deckId'] | null>(null);
+  const [dueOnly, setDueOnly] = useState(false);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [sessionXp, setSessionXp] = useState(0);
 
-  const activeCards = useMemo(() => {
-    if (!selectedDeck) return FLASHCARDS;
-    return FLASHCARDS.filter((c) => c.deckId === selectedDeck);
-  }, [selectedDeck]);
+  const dueIdSet = useMemo(() => {
+    return new Set(getDueSrsItems(account).map((item) => item.itemId));
+  }, [account.srsQueue]);
 
-  const card = activeCards[index % activeCards.length];
+  const dueCardCount = useMemo(
+    () => FLASHCARDS.filter((c) => dueIdSet.has(c.id)).length,
+    [dueIdSet]
+  );
+
+  const activeCards = useMemo(() => {
+    return FLASHCARDS.filter((c) => {
+      if (selectedDeck && c.deckId !== selectedDeck) return false;
+      if (dueOnly && !dueIdSet.has(c.id)) return false;
+      return true;
+    });
+  }, [selectedDeck, dueOnly, dueIdSet]);
+
+  const card = activeCards.length > 0 ? activeCards[index % activeCards.length] : null;
 
   const handleRate = useCallback(
     (rating: SrsRating) => {
+      if (!card || activeCards.length === 0) return;
       setSessionXp((prev) => prev + 5);
       onRateCard(card.id, card.deckTag, rating);
       setRevealed(false);
       setIndex((prev) => (prev + 1) % activeCards.length);
     },
-    [activeCards.length, card.deckTag, card.id, onRateCard]
+    [activeCards.length, card, onRateCard]
   );
 
   useEffect(() => {
@@ -78,18 +94,55 @@ export function FlashcardsView({ onNavigate, onRateCard }: FlashcardsViewProps) 
           </p>
         </div>
 
-        <div className="flex items-center gap-gutter-sm shrink-0">
+        <div className="flex flex-wrap items-center gap-gutter-sm shrink-0">
+          <button
+            type="button"
+            aria-pressed={dueOnly}
+            onClick={() => {
+              setDueOnly((prev) => !prev);
+              setIndex(0);
+              setRevealed(false);
+            }}
+            className={`px-3 py-1.5 rounded border font-label text-label-sm tabular-nums whitespace-nowrap transition-colors duration-state-change ${
+              dueOnly
+                ? 'bg-light-secondary-container border-light-secondary text-light-on-secondary-container'
+                : 'bg-light-surface-container-lowest border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low'
+            }`}
+          >
+            Due Now ({dueCardCount})
+          </button>
           <span className="px-3 py-1.5 rounded-full bg-streak-container text-on-streak-container font-mono text-mono-sm tabular-nums whitespace-nowrap">
             +{sessionXp} XP
           </span>
           <span className="px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">
-            Card {(index % activeCards.length) + 1} / {activeCards.length}
+            {activeCards.length > 0 ? `Card ${(index % activeCards.length) + 1} / ${activeCards.length}` : '0 / 0'}
           </span>
         </div>
       </header>
 
       {/* Interactive Flip Flashcard */}
       <section className="flex flex-col gap-gutter-md" aria-label="Active flashcard">
+        {!card ? (
+          <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm p-gutter-xl flex flex-col items-start gap-gutter-md">
+            <h2 className="font-title text-title-lg text-light-on-surface">
+              No flashcards due right now
+            </h2>
+            <p className="font-body text-body-md text-light-on-surface-variant">
+              All scheduled cards in this filter are up to date. Switch back to view all cards or pick another deck.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setDueOnly(false);
+                setIndex(0);
+                setRevealed(false);
+              }}
+              className="inline-flex items-center px-gutter-md py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
+            >
+              Show All Cards
+            </button>
+          </article>
+        ) : (
         <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg">
           <header className="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
             <span className="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
@@ -166,6 +219,7 @@ export function FlashcardsView({ onNavigate, onRateCard }: FlashcardsViewProps) 
             )}
           </footer>
         </article>
+        )}
       </section>
 
       {/* Deck Library Grid */}

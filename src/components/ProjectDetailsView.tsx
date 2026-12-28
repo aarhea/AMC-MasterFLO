@@ -87,7 +87,7 @@ export function ProjectDetailsView({ onNavigate }: ProjectDetailsViewProps) {
               {FLASHCARDS.length} Active Cards
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              Spaced repetition + non-resetting streaks
+              Spaced repetition + freeze-protected streaks
             </p>
           </div>
         </article>
@@ -115,31 +115,33 @@ export function ProjectDetailsView({ onNavigate }: ProjectDetailsViewProps) {
             Adaptive Plan &amp; Dual-Algorithm SRS
           </h2>
           <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-            Combines a Daily 20 Fresh Mix (previous-years yield with a non-resetting
-            streak) and an SRS Due Queue powered by FSRS + SM-2. Weak topics below 60% are
-            surfaced automatically as you practise.
+            Combines a Daily 20 Unseen-First Mix (previous-years yield with freeze-protected
+            streaks that reset after freezes run out) and an SRS Due Queue powered by
+            FSRS + SM-2. Weak topics below 60% are surfaced automatically as you practise.
           </p>
         </article>
 
         <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
           <h2 className="font-title text-title-lg text-light-on-surface">
-            Voice + Text OSCE &amp; Video Debrief
+            Voice + Text OSCE &amp; Marking Guides
           </h2>
           <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-            Simulates the full 20-station AMC 2 circuit with 2-minute reading and 8-minute
-            assessment timers, voice and text interaction, and video explanations for
-            every station.
+            Includes {OSCE_STATIONS.length} live interactive AMC 2 stations (GP, Cardiology/ED,
+            Paediatrics, Psychiatry, and O&amp;G) with 2-minute reading and 8-minute
+            assessment timers, browser voice dictation, simulated patient chat, and
+            structured marking guides.
           </p>
         </article>
 
         <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
           <h2 className="font-title text-title-lg text-light-on-surface">
-            Authentication &amp; Fresh-Start Model
+            Email Accounts &amp; Cloud Sync
           </h2>
           <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-            Every sign-in enforces a 6-digit Email OTP, followed by optional
-            biometric/Passkey quick-unlock and Passkey step-up MFA for recovery. New
-            accounts start clean at 0/500 AMC 1, 0/14 AMC 2, and 0d streak.
+            Protected by email-and-password accounts with email confirmation, password reset,
+            and persistent sign-in until you choose Sign Out. Existing browser progress
+            carries over automatically to Firestore, and new accounts start clean at 0/500
+            AMC 1, 0/{OSCE_STATIONS.length} AMC 2, and 0d streak.
           </p>
         </article>
       </section>

@@ -4,28 +4,28 @@ export const FLASHCARD_DECKS: FlashcardDeck[] = [
   {
     id: 'murtagh',
     source: 'Murtagh 9th Edn',
-    cardCountLabel: '4 cards',
+    cardCountLabel: '6 cards',
     title: 'Red Flags & Seven Masquerades',
     description: 'High-yield diagnostic safety nets for general practice.',
   },
   {
     id: 'etg-amh',
     source: 'eTG & AMH',
-    cardCountLabel: '4 cards',
+    cardCountLabel: '6 cards',
     title: 'First-Line Australian Prescribing',
     description: 'Empirical antibiotics, renal dose adjustments, and pregnancy categories.',
   },
   {
     id: 'rch',
     source: 'RCH Guidelines',
-    cardCountLabel: '4 cards',
+    cardCountLabel: '6 cards',
     title: 'Acute Paediatrics & Immunisation',
     description: 'Croup, bronchiolitis, febrile infant, and NIP schedule milestones.',
   },
   {
     id: 'racgp',
     source: 'RACGP Red Book',
-    cardCountLabel: '4 cards',
+    cardCountLabel: '6 cards',
     title: 'Preventive Screening Intervals',
     description: 'Cervical, bowel, breast, and cardiovascular risk screening ages.',
   },
@@ -191,5 +191,85 @@ export const FLASHCARDS: FlashcardItem[] = [
     hint: 'Free screening mammography without referral.',
     answer:
       'Biennial (every 2 years) screening mammography actively invited from age 50 to 74 (eligible on request from age 40–49 and 75+).',
+  },
+  {
+    id: 'fc-murtagh-5',
+    deckId: 'murtagh',
+    deckTag: "John Murtagh's GP • Vascular",
+    question:
+      'What are the classic diagnostic features of Giant Cell Arteritis (GCA), and why must corticosteroids NEVER wait for biopsy?',
+    hint: 'Age >50, chewing pain, artery sign, and vision risk.',
+    answer:
+      'New temporal headache (>50 yrs), jaw claudication, scalp tenderness, polymyalgia symptoms, raised ESR/CRP. Give immediate high-dose steroids to prevent irreversible blindness — biopsy stays positive for 1–2 weeks.',
+  },
+  {
+    id: 'fc-murtagh-6',
+    deckId: 'murtagh',
+    deckTag: "John Murtagh's GP • Dermatology",
+    question:
+      'What is Hutchinson sign in acute herpes zoster, and what action does it mandate?',
+    hint: 'Think CN V1 ophthalmic division.',
+    answer:
+      'Vesicles on the tip or side of the nose indicating nasociliary (ophthalmic) branch involvement. Start urgent antivirals within 72h and arrange same-day ophthalmology assessment.',
+  },
+  {
+    id: 'fc-etg-5',
+    deckId: 'etg-amh',
+    deckTag: 'eTG • Nephrology Emergency',
+    question:
+      'What is the FIRST immediate IV drug for severe hyperkalaemia with ECG changes (peaked T waves / wide QRS)?',
+    hint: 'Protects the myocardium before shifting potassium.',
+    answer:
+      'IV calcium gluconate 10% (10 mL over 2–5 min) with cardiac monitoring to stabilise cell membranes, immediately followed by insulin + dextrose and salbutamol.',
+  },
+  {
+    id: 'fc-etg-6',
+    deckId: 'etg-amh',
+    deckTag: 'AMH • Sick-Day Rules',
+    question:
+      'What does the "SADMANS" mnemonic stand for during acute dehydrating illness in CKD/diabetes?',
+    hint: 'Six classes paused until hydrated.',
+    answer:
+      'Sulfonylureas, ACE inhibitors, Diuretics, Metformin, ARBs, NSAIDs, and SGLT2 inhibitors — temporarily withhold to prevent AKI, lactic acidosis, and euglycaemic DKA.',
+  },
+  {
+    id: 'fc-rch-5',
+    deckId: 'rch',
+    deckTag: 'RCH • Respiratory',
+    question:
+      'List the management principle for uncomplicated viral bronchiolitis in infants under 12 months.',
+    hint: 'Avoid unnecessary bronchodilators, steroids, and antibiotics.',
+    answer:
+      'Supportive care only: small frequent feeds or NG/IV fluids if <50% intake, gentle nasal suctioning, and supplemental oxygen only if SpO2 persistently <90–92%.',
+  },
+  {
+    id: 'fc-rch-6',
+    deckId: 'rch',
+    deckTag: 'RCH • Surgery & Red Flags',
+    question:
+      'What clinical triad suggests intussusception in an infant aged 6–18 months, and what is the first-line investigation?',
+    hint: 'Intermittent inconsolable pain plus a late stool finding.',
+    answer:
+      'Intermittent drawing-up of legs/colicky pain, sausage-shaped abdominal mass, and late "redcurrant jelly" stool (with lethargy/pallor). Diagnose via abdominal ultrasound; treat non-operatively with air/saline enema reduction if stable.',
+  },
+  {
+    id: 'fc-racgp-5',
+    deckId: 'racgp',
+    deckTag: 'RACGP Red Book • Metabolic',
+    question:
+      'When should asymptomatic adults be screened for type 2 diabetes with AUSDRISK in Australia?',
+    hint: 'General population vs high-risk age thresholds.',
+    answer:
+      'Every 3 years from age 40 using AUSDRISK (from age 18 for Aboriginal & Torres Strait Islander adults), with fasting glucose or HbA1c if score ≥12.',
+  },
+  {
+    id: 'fc-racgp-6',
+    deckId: 'racgp',
+    deckTag: 'RACGP Red Book • Geriatrics',
+    question:
+      'At what age does routine osteoporosis risk assessment / DXA screening begin for postmenopausal women and older men in Australia?',
+    hint: 'Think MBS rebate threshold for universal age risk.',
+    answer:
+      'Minimal-trauma fracture at any age, or routine consideration for adults aged ≥70 years (earlier if corticosteroids, premature menopause, or strong risk factors).',
   },
 ];

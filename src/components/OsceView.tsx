@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { OSCE_STATIONS } from '../data/osceStations';
+import { checkAiHealth, postAiJson } from '../lib/aiClient';
 import type { AccountProgress, OsceMessage, RouteId } from '../types';
 
 interface OsceViewProps {
@@ -41,8 +42,21 @@ export function OsceView({ account, onNavigate, onCompleteStation }: OsceViewPro
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
+  const [aiUnavailableReason, setAiUnavailableReason] = useState<string | null>(null);
   const [voiceActive, setVoiceActive] = useState(false);
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void checkAiHealth().then((status) => {
+      if (active && !status.available) {
+        setAiUnavailableReason(status.reason ?? 'AI patient responses are currently offline.');
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
@@ -169,31 +183,31 @@ export function OsceView({ account, onNavigate, onCompleteStation }: OsceViewPro
     setSending(true);
 
     try {
-      const res = await fetch('/api/osce/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          stationId: station.id,
-          messages: nextMessages.map((m) => ({ role: m.role, text: m.text })),
-        }),
+      const result = await postAiJson<{ reply?: string }>('/api/osce/chat', {
+        stationId: station.id,
+        messages: nextMessages.map((m) => ({ role: m.role, text: m.text })),
       });
-      const data = (await res.json()) as { reply?: string; error?: string };
-      if (!res.ok || !data.reply) {
-        setChatError(data.error || 'Unable to reach the simulated patient right now.');
+      if (!result.ok || !result.data.reply) {
+        const msg = !result.ok
+          ? result.error
+          : 'Unable to reach the simulated patient right now.';
+        setChatError(msg);
+        if (!result.ok && (result.status === 503 || result.status === 404)) {
+          setAiUnavailableReason(msg);
+        }
         return;
       }
 
+      setAiUnavailableReason(null);
       setMessages((prev) => [
         ...prev,
         {
           id: `p-${Date.now()}`,
           role: 'patient',
           sender: station.patientName,
-          text: data.reply!,
+          text: result.data.reply!,
         },
       ]);
-    } catch {
-      setChatError('Network error communicating with the OSCE server. Please try again.');
     } finally {
       setSending(false);
     }
@@ -443,13 +457,19 @@ export function OsceView({ account, onNavigate, onCompleteStation }: OsceViewPro
             <div ref={transcriptEndRef} />
           </div>
 
-          {chatError && (
+          {chatError ? (
             <p
               role="alert"
               className="font-body text-body-sm text-light-error bg-light-error-container/50 rounded px-gutter-md py-gutter-sm"
             >
               {chatError}
             </p>
+          ) : (
+            aiUnavailableReason && (
+              <p className="font-body text-body-sm text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-sm">
+                {aiUnavailableReason}
+              </p>
+            )
           )}
 
           {/* Composer */}
