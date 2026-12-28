@@ -1,10 +1,65 @@
-import type { McqQuestion } from '../types';
+import type { McqOption, McqQuestion, OptionLetter, QuestionPattern } from '../types';
+import { QUESTIONS_PART_2 } from './questionsPart2';
 
-export const MCQ_QUESTIONS: McqQuestion[] = [
+export const QUESTION_PATTERNS: QuestionPattern[] = [
+  'Diagnosis',
+  'Next Step',
+  'Management',
+  'Investigation',
+  'Prescribing',
+  'Red Flags',
+  'Screening',
+  'Examination',
+  'Ethics & Communication',
+];
+
+const OPTION_LETTERS: OptionLetter[] = ['A', 'B', 'C', 'D', 'E'];
+
+function hashString(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Deterministically rotates/shuffles option order per question ID so correct
+ * answers are distributed evenly across A–E without ever jumping between renders.
+ */
+function balanceOptionOrder(q: McqQuestion): McqQuestion {
+  const correctIdx = q.options.findIndex((o) => o.letter === q.correctOption);
+  if (correctIdx < 0 || q.options.length !== 5) return q;
+
+  const seed = hashString(q.id);
+  const indexed = q.options.map((opt, idx) => ({
+    text: opt.text,
+    isCorrect: idx === correctIdx,
+    sortKey: hashString(`${q.id}:${idx}:${seed}`),
+  }));
+
+  indexed.sort((a, b) => a.sortKey - b.sortKey);
+
+  const options: McqOption[] = indexed.map((item, i) => ({
+    letter: OPTION_LETTERS[i],
+    text: item.text,
+  }));
+
+  const newCorrectIdx = indexed.findIndex((item) => item.isCorrect);
+  return {
+    ...q,
+    options,
+    correctOption: OPTION_LETTERS[newCorrectIdx],
+  };
+}
+
+const BASE_QUESTIONS: McqQuestion[] = [
   {
     id: 'q-etg-cap',
     trackId: 'etg',
     specialty: 'Respiratory Medicine',
+    pattern: 'Prescribing',
     guideline: 'Therapeutic Guidelines (eTG)',
     stem: 'A 58-year-old man presents to his general practitioner with a 3-day history of productive cough, pleuritic right-sided chest pain, and fever. He has no significant past medical history and no known drug allergies. On examination, his temperature is 38.4°C, heart rate 92 bpm, blood pressure 128/76 mmHg, respiratory rate 20 breaths/min, and oxygen saturation 96% on room air. Chest auscultation reveals bronchial breath sounds and crackles at the right lung base. Chest X-ray confirms right lower lobe consolidation.',
     leadIn: 'According to Australian Therapeutic Guidelines (eTG), which of the following is the most appropriate initial oral antibiotic regimen?',
@@ -30,6 +85,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-murtagh-headache',
     trackId: 'murtagh',
     specialty: 'General Practice',
+    pattern: 'Next Step',
     guideline: "John Murtagh's GP (9th Edn)",
     stem: 'A 68-year-old woman presents with a 2-week history of new-onset right-sided temporal headache, jaw pain when chewing, and general fatigue. Yesterday she noticed transient blurring of vision in her right eye lasting 5 minutes. On examination, her right temporal artery is tender with a reduced pulse. Visual acuity is currently 6/9 bilaterally.',
     leadIn: "Applying Murtagh's Safe Diagnostic Strategy, what is the most appropriate immediate next step?",
@@ -54,6 +110,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-murtagh-masquerade',
     trackId: 'murtagh',
     specialty: 'General Practice',
+    pattern: 'Red Flags',
     guideline: "John Murtagh's GP (9th Edn)",
     stem: 'A 46-year-old accountant presents with 4 months of persistent tiredness, constipation, mild weight gain despite poor appetite, and feeling unusually cold in his office. He asks whether he might just have "burnout". Examination shows BP 134/86 mmHg, pulse 54 bpm regular, and dry skin.',
     leadIn: "Which of Murtagh's Seven Masquerades is most strongly suggested by this clinical picture?",
@@ -77,6 +134,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-murtagh-cp',
     trackId: 'murtagh',
     specialty: 'Cardiology',
+    pattern: 'Next Step',
     guideline: "John Murtagh's GP (9th Edn)",
     stem: 'A 52-year-old man presents to a suburban GP clinic with central chest heaviness radiating to his left jaw that began 30 minutes ago while mowing the lawn. He is diaphoretic and mildly nauseated. Vital signs: HR 104 bpm, BP 146/88 mmHg, SpO2 97% on air. An ECG shows ST-segment depression in V3–V5.',
     leadIn: 'Which of the following is the single most appropriate immediate action in the GP clinic?',
@@ -101,6 +159,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-murtagh-back',
     trackId: 'murtagh',
     specialty: 'Neurology',
+    pattern: 'Red Flags',
     guideline: "John Murtagh's GP (9th Edn)",
     stem: 'A 39-year-old warehouse worker presents with severe acute low back pain after lifting a heavy box 18 hours ago. He reports new numbness in his perianal area and two episodes of urinary overflow incontinence this morning. On examination, ankle jerks are absent bilaterally and anal tone is reduced.',
     leadIn: 'What is the most appropriate immediate management?',
@@ -124,6 +183,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-murtagh-fatigue',
     trackId: 'murtagh',
     specialty: 'General Practice',
+    pattern: 'Investigation',
     guideline: "John Murtagh's GP (9th Edn)",
     stem: 'A 63-year-old man presents with progressive fatigue over 3 months and a 5 kg unintentional weight loss. He has also noticed intermittent dark stools. Examination reveals pallor of the conjunctivae. Blood tests show Hb 88 g/L, MCV 72 fL, ferritin 6 microg/L.',
     leadIn: 'What is the most critical investigation to perform next?',
@@ -147,6 +207,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-rch-croup',
     trackId: 'rch',
     specialty: 'Paediatrics',
+    pattern: 'Management',
     guideline: 'RCH Clinical Practice Guidelines',
     stem: 'A 2-year-old boy is brought to the emergency department at 11 pm with a barking cough, hoarse voice, and inspiratory stridor when crying. At rest he has mild stridor and minimal sternal recession. His oxygen saturation is 97% on room air, temperature 37.9°C, and he is alert and playful in his mother’s arms.',
     leadIn: 'Per Royal Children’s Hospital (RCH) Clinical Practice Guidelines, which treatment is most appropriate?',
@@ -171,6 +232,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-rch-bronchiolitis',
     trackId: 'rch',
     specialty: 'Paediatrics',
+    pattern: 'Management',
     guideline: 'RCH Clinical Practice Guidelines',
     stem: 'A 5-month-old infant presents with 2 days of coryza followed by wheezing and tachypnoea (RR 52/min). She is feeding at about 65% of her normal volume and has good wet nappies. SpO2 is 93% on room air, mild subcostal recession is noted, and bilateral diffuse crackles and wheeze are heard.',
     leadIn: 'According to RCH guidelines, what is the most appropriate management?',
@@ -194,6 +256,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-racgp-bowel',
     trackId: 'racgp',
     specialty: 'Preventive Medicine',
+    pattern: 'Screening',
     guideline: 'RACGP Red Book',
     stem: 'A 47-year-old asymptomatic man attends for a routine health check. He has no family history of colorectal cancer, no inflammatory bowel disease, and no altered bowel habit or rectal bleeding. He asks when he can start bowel cancer screening in Australia.',
     leadIn: 'What is the most accurate advice based on the updated RACGP Red Book and Australian National Bowel Cancer Screening Program (NBCSP)?',
@@ -217,6 +280,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-racgp-cervical',
     trackId: 'racgp',
     specialty: 'Women’s Health',
+    pattern: 'Screening',
     guideline: 'RACGP Red Book',
     stem: 'A 28-year-old woman attends for her routine cervical screening test. She is asymptomatic, had a normal HPV-negative cervical screening test 5 years ago, and has no history of immunosuppression. She asks if she can collect the sample herself.',
     leadIn: 'What is the correct recommendation under the Australian National Cervical Screening Program?',
@@ -240,6 +304,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-amh-warfarin',
     trackId: 'amh',
     specialty: 'Pharmacology',
+    pattern: 'Prescribing',
     guideline: 'Australian Medicines Handbook (AMH)',
     stem: 'A 74-year-old woman on long-term warfarin for atrial fibrillation (usual INR 2.4) presents with a supratherapeutic INR of 6.8. She has no active bleeding, bruising, or haemodynamic instability.',
     leadIn: 'According to the Australian Medicines Handbook (AMH) and Australasian guidelines, what is the most appropriate management?',
@@ -263,6 +328,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-amh-renal',
     trackId: 'amh',
     specialty: 'Pharmacology',
+    pattern: 'Prescribing',
     guideline: 'Australian Medicines Handbook (AMH)',
     stem: 'A 69-year-old man with type 2 diabetes, hypertension, and chronic kidney disease has a decline in eGFR to 26 mL/min/1.73 m². His current medications include metformin 1 g twice daily, perindopril 5 mg daily, and atorvastatin 40 mg nocte.',
     leadIn: 'Which medication requires cessation due to severe renal impairment (eGFR < 30 mL/min/1.73 m²)?',
@@ -285,6 +351,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-etg-anaphylaxis',
     trackId: 'etg',
     specialty: 'Emergency Medicine',
+    pattern: 'Next Step',
     guideline: 'Therapeutic Guidelines (eTG)',
     stem: 'A 24-year-old man develops generalised urticaria, lip swelling, wheeze, and lightheadedness 10 minutes after a bee sting. Vital signs: HR 128 bpm, BP 82/48 mmHg, SpO2 91% on room air.',
     leadIn: 'What is the immediate first-line pharmacological intervention?',
@@ -307,6 +374,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-anthology-dka',
     trackId: 'anthology',
     specialty: 'Endocrinology',
+    pattern: 'Next Step',
     guideline: 'AMC Anthology of Medical Conditions',
     stem: 'A 19-year-old student with type 1 diabetes presents with vomiting, abdominal pain, and deep rapid respirations (Kussmaul breathing). Venous blood gas shows pH 7.12, bicarbonate 9 mmol/L, blood glucose 26 mmol/L, blood ketones 5.8 mmol/L, and serum potassium 3.1 mmol/L.',
     leadIn: 'After commencing intravenous 0.9% sodium chloride resuscitation, what is the critical safety step before starting an insulin infusion?',
@@ -330,6 +398,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-handbook-stroke',
     trackId: 'handbook',
     specialty: 'Neurology',
+    pattern: 'Management',
     guideline: 'AMC Handbook of MCQs',
     stem: 'A 67-year-old man arrives in the emergency department 55 minutes after sudden onset of right-sided facial droop, dense right arm weakness, and expressive aphasia. BP is 172/92 mmHg, blood glucose 6.4 mmol/L. Non-contrast CT brain shows no haemorrhage and no established infarction.',
     leadIn: 'With no contraindications identified on screening, which therapy offers the greatest functional recovery benefit?',
@@ -353,6 +422,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-talley-murmur',
     trackId: 'talley',
     specialty: 'Cardiology',
+    pattern: 'Examination',
     guideline: "Talley & O'Connor's Clinical Examination",
     stem: 'A 76-year-old man reports exertional syncope and dyspnoea. On cardiovascular examination, he has a slow-rising, low-volume carotid pulse (pulsus parvus et tardus), a sustained apex beat, and a harsh ejection systolic murmur loudest at the right second intercostal space radiating to the carotid arteries.',
     leadIn: 'Which valvular lesion best fits these bedside examination findings?',
@@ -376,6 +446,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-ranz-psych',
     trackId: 'ranzcog-ranzcp',
     specialty: 'Psychiatry',
+    pattern: 'Ethics & Communication',
     guideline: 'RANZCP Clinical Guidelines',
     stem: 'A 32-year-old woman is brought to ED by her partner after sending farewell messages and expressing an active plan to end her life tonight. She refuses admission and wants to leave immediately. Her insight and judgement are severely impaired during a major depressive episode.',
     leadIn: 'Under Australian Mental Health Act principles, what is the most appropriate next step?',
@@ -398,6 +469,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-ranz-og',
     trackId: 'ranzcog-ranzcp',
     specialty: 'Obstetrics & Gynaecology',
+    pattern: 'Management',
     guideline: 'RANZCOG Clinical Guidelines',
     stem: 'A 31-year-old primigravida at 32 weeks gestation presents with headache, visual spots, and right upper quadrant pain. Blood pressure is 162/106 mmHg on two readings 15 minutes apart, and urine dipstick shows 3+ protein. Fetal heart rate is 142 bpm.',
     leadIn: 'Which intervention is indicated alongside urgent antihypertensive therapy and obstetric admission to prevent eclamptic seizures?',
@@ -420,6 +492,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-etg-uti',
     trackId: 'etg',
     specialty: 'Infectious Diseases',
+    pattern: 'Prescribing',
     guideline: 'Therapeutic Guidelines (eTG)',
     stem: 'A 26-year-old non-pregnant woman presents with 2 days of dysuria and urinary frequency. She is afebrile with no loin pain, vomiting, or recent antibiotic use. Urine dipstick is positive for nitrites and leukocytes.',
     leadIn: 'According to Australian eTG, which is an appropriate first-line oral antibiotic regimen for uncomplicated acute cystitis?',
@@ -442,6 +515,7 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     id: 'q-racgp-immunisation',
     trackId: 'racgp',
     specialty: 'Paediatrics',
+    pattern: 'Screening',
     guideline: 'RACGP Red Book',
     stem: 'A healthy 12-month-old girl presents for her scheduled National Immunisation Program (NIP) vaccines. Her mother asks whether her child is protected against measles, mumps, and rubella starting at this visit.',
     leadIn: 'Which vaccine schedule is part of Australia’s standard 12-month NIP immunisation milestone?',
@@ -461,3 +535,9 @@ export const MCQ_QUESTIONS: McqQuestion[] = [
     ],
   },
 ];
+
+export const MCQ_QUESTIONS: McqQuestion[] = [
+  ...BASE_QUESTIONS,
+  ...QUESTIONS_PART_2,
+].map(balanceOptionOrder);
+

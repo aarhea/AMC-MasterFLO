@@ -27,17 +27,17 @@
   --color-light-error-container: #FFDAD6;
   --color-light-on-error-container: #93000A;
 
-  --color-light-background: #F8F9FF;
+  --color-light-background: #EBF2F7;
   --color-light-on-background: #0D1C2E;
-  --color-light-surface: #F8F9FF;
+  --color-light-surface: #EBF2F7;
   --color-light-surface-container-lowest: #FFFFFF;
-  --color-light-surface-container-low: #F1F4FA;
-  --color-light-surface-container: #E9EEF7;
-  --color-light-surface-container-high: #E0E6F1;
+  --color-light-surface-container-low: #F4F8FB;
+  --color-light-surface-container: #E3ECF3;
+  --color-light-surface-container-high: #D8E4EE;
   --color-light-on-surface: #0D1C2E;
-  --color-light-on-surface-variant: #43474D;
-  --color-light-outline: #74777E;
-  --color-light-outline-variant: #C3C6CE;
+  --color-light-on-surface-variant: #425264;
+  --color-light-outline: #6B7E93;
+  --color-light-outline-variant: #CDD9E5;
 
   /* Border Radii */
   --radius-sm: 4px;
@@ -55,13 +55,13 @@
   --spacing-section: 40px;
   --spacing-page-margin: 24px;
 
-  /* Font Families */
-  --font-display: "Newsreader", Georgia, serif;
-  --font-headline: "Newsreader", Georgia, serif;
-  --font-title: "Newsreader", Georgia, serif;
-  --font-body: "Lato", sans-serif;
-  --font-label: "Lato", sans-serif;
-  --font-mono: "Spline Sans Mono", monospace;
+  /* Font Families — Unified single font throughout */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-headline: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-title: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-label: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 
   /* Type Scale */
   --text-display-lg: 40px;

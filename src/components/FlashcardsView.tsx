@@ -192,6 +192,7 @@ export function FlashcardsView({ onNavigate, onRateCard }: FlashcardsViewProps) 
         <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-gutter-md">
           {FLASHCARD_DECKS.map((deck) => {
             const isSelected = selectedDeck === deck.id;
+            const liveCount = FLASHCARDS.filter((c) => c.deckId === deck.id).length;
             return (
               <button
                 key={deck.id}
@@ -209,7 +210,7 @@ export function FlashcardsView({ onNavigate, onRateCard }: FlashcardsViewProps) 
                       {deck.source}
                     </span>
                     <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                      {deck.cardCountLabel}
+                      {liveCount} {liveCount === 1 ? 'card' : 'cards'}
                     </span>
                   </div>
                   <h3 className="font-title text-title-md text-light-on-surface">

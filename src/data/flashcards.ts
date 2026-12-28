@@ -4,28 +4,28 @@ export const FLASHCARD_DECKS: FlashcardDeck[] = [
   {
     id: 'murtagh',
     source: 'Murtagh 9th Edn',
-    cardCountLabel: '120 cards',
+    cardCountLabel: '4 cards',
     title: 'Red Flags & Seven Masquerades',
     description: 'High-yield diagnostic safety nets for general practice.',
   },
   {
     id: 'etg-amh',
     source: 'eTG & AMH',
-    cardCountLabel: '240 cards',
+    cardCountLabel: '4 cards',
     title: 'First-Line Australian Prescribing',
     description: 'Empirical antibiotics, renal dose adjustments, and pregnancy categories.',
   },
   {
     id: 'rch',
     source: 'RCH Guidelines',
-    cardCountLabel: '95 cards',
+    cardCountLabel: '4 cards',
     title: 'Acute Paediatrics & Immunisation',
     description: 'Croup, bronchiolitis, febrile infant, and NIP schedule milestones.',
   },
   {
     id: 'racgp',
     source: 'RACGP Red Book',
-    cardCountLabel: '85 cards',
+    cardCountLabel: '4 cards',
     title: 'Preventive Screening Intervals',
     description: 'Cervical, bowel, breast, and cardiovascular risk screening ages.',
   },
@@ -111,5 +111,85 @@ export const FLASHCARDS: FlashcardItem[] = [
     hint: 'Primary oncogenic HPV test with optional self-collection.',
     answer:
       'Every 5 years from age 25 to 74 using primary oncogenic HPV testing (clinician-collected or self-collected vaginal swab).',
+  },
+  {
+    id: 'fc-murtagh-3',
+    deckId: 'murtagh',
+    deckTag: "John Murtagh's GP • Neurology",
+    question:
+      'What are the key red-flag symptoms of Cauda Equina Syndrome requiring immediate ED MRI?',
+    hint: 'Think bladder, bowel, perineum, and bilateral lower-limb neurology.',
+    answer:
+      'Saddle (perianal) anaesthesia, urinary retention or overflow incontinence, faecal incontinence / reduced anal tone, and progressive bilateral leg weakness or reflex loss.',
+  },
+  {
+    id: 'fc-murtagh-4',
+    deckId: 'murtagh',
+    deckTag: "John Murtagh's GP • O&G",
+    question:
+      'In a woman of reproductive age presenting with lower abdominal pain and vaginal spotting, which diagnosis must always be excluded first?',
+    hint: 'Requires a mandatory bedside test before reassuring or discharging.',
+    answer:
+      'Ectopic pregnancy — always perform an immediate urine or serum beta-hCG and arrange urgent pelvic ultrasound if positive.',
+  },
+  {
+    id: 'fc-etg-3',
+    deckId: 'etg-amh',
+    deckTag: 'eTG • Emergency',
+    question:
+      'What is the exact first-line IM adrenaline dose and site for adult anaphylaxis under ASCIA / eTG guidelines?',
+    hint: 'Think concentration, dose, and muscle compartment.',
+    answer:
+      'Adrenaline 1:1000 (1 mg/mL) 0.5 mg (0.5 mL) intramuscularly into the mid-anterolateral thigh (vastus lateralis), repeated every 5 minutes if needed.',
+  },
+  {
+    id: 'fc-etg-4',
+    deckId: 'etg-amh',
+    deckTag: 'AMH • Pregnancy Safety',
+    question:
+      'Which common antihypertensive drug classes must be stopped prior to conception because of fetal renal toxicity (Australian Category D)?',
+    hint: 'Name the two major RAAS-blocking classes and safe alternatives.',
+    answer:
+      'ACE inhibitors (e.g., perindopril, ramipril) and ARBs (e.g., candesartan, irbesartan). Switch to labetalol, nifedipine, or methyldopa.',
+  },
+  {
+    id: 'fc-rch-3',
+    deckId: 'rch',
+    deckTag: 'RCH • Febrile Infant',
+    question:
+      'How must any infant under 3 months of age with a fever ≥ 38.0°C be managed under RCH guidelines?',
+    hint: 'Never treat empirically at home even if they appear well.',
+    answer:
+      'Full septic screen (bloods, urine, lumbar puncture), hospital admission for observation, and empirical IV antibiotics immediately.',
+  },
+  {
+    id: 'fc-rch-4',
+    deckId: 'rch',
+    deckTag: 'RCH • Rheumatology',
+    question:
+      'List the diagnostic criteria for Kawasaki disease and the priority treatment to prevent coronary aneurysms.',
+    hint: 'Fever duration plus 4 of 5 mucocutaneous features.',
+    answer:
+      'Fever ≥ 5 days + ≥ 4 of 5 criteria (bilateral non-purulent conjunctivitis, oral mucosal changes, polymorphous rash, extremity swelling/erythema, cervical node ≥ 1.5 cm). Treat urgently with IVIG and aspirin.',
+  },
+  {
+    id: 'fc-racgp-3',
+    deckId: 'racgp',
+    deckTag: 'RACGP Red Book • CVD Risk',
+    question:
+      'Which age ranges are recommended for routine absolute CVD risk screening under the updated Aus CVD Risk guidelines?',
+    hint: 'Separate thresholds for general population, diabetes, and First Nations adults.',
+    answer:
+      'General population without CVD: aged 45–79. Adults with diabetes: from age 35. Aboriginal & Torres Strait Islander adults: from age 30 (individual risk factor review earlier).',
+  },
+  {
+    id: 'fc-racgp-4',
+    deckId: 'racgp',
+    deckTag: 'RACGP Red Book • Breast Screening',
+    question:
+      'What is the BreastScreen Australia invitation age range and interval for average-risk women?',
+    hint: 'Free screening mammography without referral.',
+    answer:
+      'Biennial (every 2 years) screening mammography actively invited from age 50 to 74 (eligible on request from age 40–49 and 75+).',
   },
 ];

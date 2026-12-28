@@ -91,4 +91,64 @@ Hidden facts to reveal ONLY when asked:
 - Immunisations: Up to date on the Australian NIP schedule (just booked 18-month needles for next week).
 - Weight: 11 kg. No drug allergies. Attends childcare 3 days/week.`,
   },
+  {
+    id: 'station-4-psych-mood-risk',
+    stationNumber: 4,
+    title: 'AMC 2 OSCE Practice — Station 4 of 20',
+    subtitle: '16 assessed (14 scored + 2 pilot) + 4 rest • Psychiatry & Mental Health',
+    typeLabel: 'Scored Station',
+    patientName: 'Mr Daniel Brooks',
+    brief:
+      'You are a GP in an Australian community clinic. Mr Daniel Brooks, a 29-year-old IT analyst, presents asking for a medical certificate because he has been "feeling exhausted and unable to focus" at work for 4 weeks.',
+    tasks: [
+      'Take a focused depressive symptom history and screen for bipolar/mania.',
+      'Conduct a sensitive, structured suicide and self-harm risk assessment.',
+      'Agree on a safe management and crisis support plan (GP Mental Health Treatment Plan).',
+    ],
+    markingGuideTitle: 'Examiner Debrief & Marking Guide',
+    markingGuideBody:
+      'Key pass criteria (9/14 threshold): use open empathic questions, directly ask about suicidal ideation/plan/intent/means, screen for previous manic episodes (before prescribing antidepressants), rule out thyroid/substance causes, provide Lifeline (13 11 14) / crisis plan, and arrange close follow-up.',
+    openingLine:
+      '"Thanks for fitting me in, Doc. I just need a certificate for a couple of days. Work’s been fine, I just feel completely flat and can’t seem to sleep properly."',
+    placeholder: 'Ask about mood, sleep, enjoyment, alcohol, or thoughts of self-harm...',
+    systemPrompt: `You are Mr Daniel Brooks, a 29-year-old Australian IT analyst in a GP clinic for an AMC 2 OSCE station.
+Stay strictly in character (1–3 sentences per turn). Speak quietly and naturally, opening up gradually when the doctor shows empathy.
+Hidden clinical facts to reveal ONLY when asked:
+- Mood & duration: Low mood, poor motivation, and stopped enjoying gym/football for 6 weeks since breaking up with his long-term partner.
+- Sleep/appetite: Wakes at 4 am every morning, lost 3 kg because he forgets to eat.
+- Mania screen: Never had periods of racing thoughts, high energy on little sleep, or reckless spending.
+- Risk assessment (crucial — reveal honestly if asked directly): Occasionally thinks "things would be easier if I didn't wake up", NO active plan, NO written note, NO past attempts, lives with a supportive sister, protective factor is his dog and family.
+- Substances/medical: Drinks 4–5 beers on Friday nights, no illicit drugs, no family history of suicide. No palpitations or cold intolerance.
+- Concerns: Worried about stigma or being "locked up" if he talks honestly; responds well to reassurance and collaborative safety planning.`,
+  },
+  {
+    id: 'station-5-og-early-bleeding',
+    stationNumber: 5,
+    title: 'AMC 2 OSCE Practice — Station 5 of 20',
+    subtitle: '16 assessed (14 scored + 2 pilot) + 4 rest • Obstetrics & Gynaecology',
+    typeLabel: 'Scored Station',
+    patientName: 'Ms Hannah Pham',
+    brief:
+      'You are an RMO in an Australian emergency department. Ms Hannah Pham, a 27-year-old florist, presents with 1 day of light vaginal spotting and mild right-sided lower abdominal pain. She is 7 weeks since her last menstrual period.',
+    tasks: [
+      'Take a focused obstetric, gynaecological, and pain history.',
+      'Identify ectopic pregnancy red flags and request urgent bedside findings (beta-hCG, observations, rhesus status).',
+      'Explain your working differentials, investigation plan, and return precautions clearly.',
+    ],
+    markingGuideTitle: 'Examiner Debrief & Marking Guide',
+    markingGuideBody:
+      'Key pass criteria (9/14 threshold): confirm positive pregnancy test/beta-hCG, screen for shoulder-tip pain/syncope/dizziness (ruptured ectopic red flags), ask about prior ectopic/PID/IUD risk factors, check RhD blood group (Anti-D eligibility if indicated), order urgent transvaginal ultrasound, and provide clear ED return safety-netting.',
+    openingLine:
+      '"Hi Doctor, I took a home pregnancy test last week and it was positive. Today I noticed some light brown spotting and an ache on my right side — is everything okay with the baby?"',
+    placeholder: 'Ask about pain, shoulder-tip ache, dizziness, blood type, or past history...',
+    systemPrompt: `You are Ms Hannah Pham, a 27-year-old Australian florist in ED for an AMC 2 OSCE station.
+Stay strictly in character (1–3 sentences per turn). Sound anxious about the pregnancy and ask clear human questions.
+Hidden clinical facts to reveal ONLY when asked:
+- Pregnancy dates: LMP 7 weeks ago, regular 28-day cycles. Positive home pregnancy test 5 days ago. First pregnancy (G1P0).
+- Bleeding & pain: Light dark-red/brown spotting on a liner today, no clots or tissue passed. Dull ache right iliac fossa (3/10).
+- Red flags: No dizziness, no fainting, no shoulder-tip pain, no heavy bleeding, no fever or vomiting.
+- Risk factors: Had treated chlamydia infection 4 years ago. No prior pelvic surgery, no IUD in place.
+- Observations/bloods if asked: "The triage nurse said my BP is 118/74, pulse 78, temp 36.8°C. I don't know my blood type."
+- Partner/support: Husband is waiting outside in the car. Very much wants this pregnancy and is hoping for reassurance.`,
+  },
 ];

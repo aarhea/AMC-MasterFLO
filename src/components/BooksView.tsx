@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { REFERENCE_BOOKS } from '../data/books';
+import { OSCE_STATIONS } from '../data/osceStations';
+import { MCQ_QUESTIONS, QUESTION_PATTERNS } from '../data/questions';
 import type { AccountProgress, RouteId } from '../types';
 
 interface BooksViewProps {
@@ -12,6 +14,44 @@ export function BooksView({ account, onNavigate, onOpenTrack }: BooksViewProps) 
   const [query, setQuery] = useState('');
   const [showFramework, setShowFramework] = useState(false);
 
+  const combinedQuestions = useMemo(() => {
+    const generated = Array.isArray(account.generatedQuestions) ? account.generatedQuestions : [];
+    const seen = new Set<string>();
+    const list = [];
+    for (const q of [...MCQ_QUESTIONS, ...generated]) {
+      if (!seen.has(q.id)) {
+        seen.add(q.id);
+        list.push(q);
+      }
+    }
+    return list;
+  }, [account.generatedQuestions]);
+
+  const statsByTrack = useMemo(() => {
+    const map: Record<string, { curated: number; generated: number; attempted: number }> = {};
+    for (const book of REFERENCE_BOOKS) {
+      map[book.id] = { curated: 0, generated: 0, attempted: 0 };
+    }
+    for (const q of combinedQuestions) {
+      if (!map[q.trackId]) {
+        map[q.trackId] = { curated: 0, generated: 0, attempted: 0 };
+      }
+      if (q.isGenerated) map[q.trackId].generated += 1;
+      else map[q.trackId].curated += 1;
+      if (account.answeredMap[q.id]) map[q.trackId].attempted += 1;
+    }
+    return map;
+  }, [combinedQuestions, account.answeredMap]);
+
+  const patternCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const p of QUESTION_PATTERNS) counts[p] = 0;
+    for (const q of combinedQuestions) {
+      counts[q.pattern] = (counts[q.pattern] ?? 0) + 1;
+    }
+    return counts;
+  }, [combinedQuestions]);
+
   const filteredBooks = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return REFERENCE_BOOKS;
@@ -21,7 +61,10 @@ export function BooksView({ account, onNavigate, onOpenTrack }: BooksViewProps) 
     });
   }, [query]);
 
-  const murtaghCompleted = account.bookCompleted.murtagh ?? 0;
+  const murtaghStats = statsByTrack.murtagh ?? { curated: 0, generated: 0, attempted: 0 };
+  const murtaghTotal = murtaghStats.curated + murtaghStats.generated;
+  const totalCurated = MCQ_QUESTIONS.length;
+  const totalGenerated = (account.generatedQuestions ?? []).length;
 
   return (
     <div className="flex flex-col gap-gutter-xl">
@@ -43,8 +86,8 @@ export function BooksView({ account, onNavigate, onOpenTrack }: BooksViewProps) 
               Reference Books QBank
             </h1>
             <p className="font-title text-body-md italic text-light-on-surface-variant max-w-prose">
-              Dedicated question tracks across 10 core Australian clinical references,
-              anchored by John Murtagh&apos;s General Practice (9th Edn).
+              {totalCurated} curated Australian MCQs across all 10 reference books and all 9
+              AMC question patterns{totalGenerated > 0 ? `, plus ${totalGenerated} AI-fresh saved` : ''} — with on-demand non-repeating generation inside QBank.
             </p>
           </div>
 
@@ -77,11 +120,12 @@ export function BooksView({ account, onNavigate, onOpenTrack }: BooksViewProps) 
               FREE Track
             </span>
             <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-              620 MCQs
+              {murtaghStats.curated} curated
+              {murtaghStats.generated > 0 ? ` + ${murtaghStats.generated} AI fresh` : ' • +AI Fresh'}
             </span>
           </div>
           <span className="font-label text-label-sm text-light-secondary tabular-nums">
-            {murtaghCompleted} / 620 completed
+            {murtaghStats.attempted} / {murtaghTotal} attempted
           </span>
         </header>
 
@@ -99,14 +143,14 @@ export function BooksView({ account, onNavigate, onOpenTrack }: BooksViewProps) 
           <button
             type="button"
             onClick={() =>
-              onOpenTrack('murtagh', "John Murtagh's GP — 5-Question Drill", 'qbank')
+              onOpenTrack('murtagh', "John Murtagh's GP — Diagnostic Drill", 'qbank')
             }
             className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               play_arrow
             </span>
-            <span>Start Murtagh 5-Question Drill</span>
+            <span>Start Murtagh Track</span>
           </button>
           <button
             type="button"
@@ -131,6 +175,36 @@ export function BooksView({ account, onNavigate, onOpenTrack }: BooksViewProps) 
         )}
       </article>
 
+      {/* AMC Question Pattern Coverage Matrix */}
+      <section
+        className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md"
+        aria-label="AMC question pattern coverage"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <h2 className="font-title text-title-md text-light-on-surface">
+            Question Pattern Coverage (All 9 AMC Formats)
+          </h2>
+          <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            {combinedQuestions.length} total loaded
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm">
+          {QUESTION_PATTERNS.map((pat) => (
+            <div
+              key={pat}
+              className="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-2 flex items-center justify-between gap-gutter-xs"
+            >
+              <span className="font-label text-label-sm text-light-on-surface truncate">
+                {pat}
+              </span>
+              <span className="font-mono text-mono-sm text-light-secondary tabular-nums shrink-0">
+                {patternCounts[pat] ?? 0}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* All 10 Reference Book Tracks */}
       <section
         className="flex flex-col gap-gutter-md"
@@ -146,45 +220,69 @@ export function BooksView({ account, onNavigate, onOpenTrack }: BooksViewProps) 
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-gutter-md">
-          {filteredBooks.map((book) => (
-            <article
-              key={book.id}
-              className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg flex flex-col justify-between gap-gutter-md"
-            >
-              <div className="flex flex-col gap-gutter-xs">
-                <div className="flex items-center justify-between gap-gutter-sm">
-                  <span
-                    className={`font-label text-label-sm ${
-                      book.featured
-                        ? 'text-light-secondary'
-                        : 'text-light-on-surface-variant'
-                    }`}
-                  >
-                    {book.trackLabel}
-                  </span>
+          {filteredBooks.map((book) => {
+            const st = statsByTrack[book.id] ?? { curated: 0, generated: 0, attempted: 0 };
+            const trackTotal = st.curated + st.generated;
+            const isOsceTrack = book.destination === 'amc2';
+            return (
+              <article
+                key={book.id}
+                className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg flex flex-col justify-between gap-gutter-md"
+              >
+                <div className="flex flex-col gap-gutter-xs">
+                  <div className="flex items-center justify-between gap-gutter-sm">
+                    <span
+                      className={`font-label text-label-sm ${
+                        book.featured
+                          ? 'text-light-secondary'
+                          : 'text-light-on-surface-variant'
+                      }`}
+                    >
+                      {book.trackLabel}
+                    </span>
+                    <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                      {st.curated} curated
+                      {st.generated > 0 ? ` + ${st.generated} AI` : ''}
+                      {isOsceTrack ? ` • ${OSCE_STATIONS.length} OSCE` : ''}
+                    </span>
+                  </div>
+                  <h3 className="font-title text-title-md text-light-on-surface">
+                    {book.title}
+                  </h3>
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    {book.description}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div className="flex flex-wrap items-center gap-gutter-md">
+                    <button
+                      type="button"
+                      onClick={() => onOpenTrack(book.id, book.title, book.destination)}
+                      className="inline-flex items-center gap-1 font-label text-label-md text-light-primary hover:underline w-fit"
+                    >
+                      <span>{book.ctaLabel}</span>
+                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                        arrow_forward
+                      </span>
+                    </button>
+                    {isOsceTrack && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenTrack(book.id, book.title, 'qbank')}
+                        className="font-label text-label-sm text-light-secondary hover:underline w-fit"
+                      >
+                        Practise OSCE MCQs
+                      </button>
+                    )}
+                  </div>
                   <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                    {book.mcqCount} MCQs
+                    {st.attempted}/{trackTotal} done
                   </span>
                 </div>
-                <h3 className="font-title text-title-md text-light-on-surface">
-                  {book.title}
-                </h3>
-                <p className="font-body text-body-sm text-light-on-surface-variant">
-                  {book.description}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenTrack(book.id, book.title, book.destination)}
-                className="inline-flex items-center gap-1 font-label text-label-md text-light-primary hover:underline w-fit"
-              >
-                <span>{book.ctaLabel}</span>
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                  arrow_forward
-                </span>
-              </button>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </section>
     </div>

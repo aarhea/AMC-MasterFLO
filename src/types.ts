@@ -20,10 +20,22 @@ export interface DistractorNote {
   explanation: string;
 }
 
+export type QuestionPattern =
+  | 'Diagnosis'
+  | 'Next Step'
+  | 'Management'
+  | 'Investigation'
+  | 'Prescribing'
+  | 'Red Flags'
+  | 'Screening'
+  | 'Examination'
+  | 'Ethics & Communication';
+
 export interface McqQuestion {
   id: string;
   trackId: string;
   specialty: string;
+  pattern: QuestionPattern;
   guideline: string;
   stem: string;
   leadIn: string;
@@ -32,6 +44,7 @@ export interface McqQuestion {
   rationaleTitle: string;
   rationaleBody: string;
   rationalePoints: DistractorNote[];
+  isGenerated?: boolean;
 }
 
 export type SrsRating = 'Again' | 'Hard' | 'Good' | 'Easy';
@@ -116,6 +129,7 @@ export interface AccountProgress {
   completedStationIds: string[];
   topicStats: Record<string, TopicStats>;
   bookCompleted: Record<string, number>;
+  generatedQuestions: McqQuestion[];
 }
 
 export interface AppStorageState {

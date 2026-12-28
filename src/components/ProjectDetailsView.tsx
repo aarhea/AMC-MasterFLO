@@ -1,3 +1,6 @@
+import { FLASHCARDS } from '../data/flashcards';
+import { OSCE_STATIONS } from '../data/osceStations';
+import { MCQ_QUESTIONS, QUESTION_PATTERNS } from '../data/questions';
 import type { RouteId } from '../types';
 
 interface ProjectDetailsViewProps {
@@ -43,10 +46,10 @@ export function ProjectDetailsView({ onNavigate }: ProjectDetailsViewProps) {
           </header>
           <div className="flex flex-col gap-gutter-xs">
             <p className="font-mono text-mono-lg text-light-primary tabular-nums">
-              6,000+ MCQs
+              {MCQ_QUESTIONS.length} + AI Fresh
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              30+ full-length CAT mock exams
+              10 reference books • {QUESTION_PATTERNS.length} AMC patterns • non-repeating
             </p>
           </div>
         </article>
@@ -62,10 +65,10 @@ export function ProjectDetailsView({ onNavigate }: ProjectDetailsViewProps) {
           </header>
           <div className="flex flex-col gap-gutter-xs">
             <p className="font-mono text-mono-lg text-light-primary tabular-nums">
-              20 Stations
+              {OSCE_STATIONS.length} OSCE Stations
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              14 scored + 2 pilot + 4 rest (2m + 8m)
+              GP, ED, Paeds, Psych &amp; O&amp;G (2m + 8m timers)
             </p>
           </div>
         </article>
@@ -73,7 +76,7 @@ export function ProjectDetailsView({ onNavigate }: ProjectDetailsViewProps) {
         <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
           <header className="flex items-center justify-between gap-gutter-sm">
             <h2 className="font-label text-label-md text-light-on-surface-variant">
-              Study Streaks
+              Flashcards &amp; SRS
             </h2>
             <span className="font-label text-label-sm text-light-secondary">
               FSRS + SM-2
@@ -81,7 +84,7 @@ export function ProjectDetailsView({ onNavigate }: ProjectDetailsViewProps) {
           </header>
           <div className="flex flex-col gap-gutter-xs">
             <p className="font-mono text-mono-lg text-light-primary tabular-nums">
-              Daily 20
+              {FLASHCARDS.length} Active Cards
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant">
               Spaced repetition + non-resetting streaks

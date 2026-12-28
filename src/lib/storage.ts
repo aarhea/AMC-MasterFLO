@@ -1,4 +1,4 @@
-import type { AccountProgress, AppStorageState, OptionLetter, SrsRating } from '../types';
+import type { AccountProgress, AppStorageState, McqQuestion, OptionLetter, SrsRating } from '../types';
 
 export const STORAGE_KEY = 'amc_masterflo_app_v1';
 export const DEFAULT_EMAIL = 'candidate@amcprep.org.au';
@@ -18,6 +18,7 @@ export function createEmptyAccount(): AccountProgress {
     completedStationIds: [],
     topicStats: {},
     bookCompleted: {},
+    generatedQuestions: [],
   };
 }
 
@@ -45,7 +46,15 @@ export function loadStorageState(): AppStorageState {
       if (typeof parsed.streak === 'number') legacy.streak = parsed.streak;
       accounts[email] = legacy;
     }
-    const active = accounts[email];
+    const activeRaw = accounts[email];
+    const active: AccountProgress = {
+      ...createEmptyAccount(),
+      ...activeRaw,
+      generatedQuestions: Array.isArray(activeRaw.generatedQuestions)
+        ? activeRaw.generatedQuestions
+        : [],
+    };
+    accounts[email] = active;
     return {
       email,
       isAuthenticated: parsed.isAuthenticated !== false,
@@ -181,6 +190,20 @@ export function scheduleSrsItem(
   return {
     ...acct,
     srsQueue: [...filtered, { itemId, label, rating, intervalDays, dueAt }],
+  };
+}
+
+export function addGeneratedQuestion(
+  acct: AccountProgress,
+  question: McqQuestion
+): AccountProgress {
+  const existing = Array.isArray(acct.generatedQuestions) ? acct.generatedQuestions : [];
+  if (existing.some((q) => q.id === question.id)) return acct;
+  // Cap persisted AI-generated questions at 100 to protect localStorage quota
+  const next = [...existing, { ...question, isGenerated: true }].slice(-100);
+  return {
+    ...acct,
+    generatedQuestions: next,
   };
 }
 
